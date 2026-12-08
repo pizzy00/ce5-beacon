@@ -1309,11 +1309,12 @@ const USO_SITES = [
   { name: "MID-ATLANTIC RIDGE", lat: 37.5, lon: -25.5, depth: "3,000 M" }
 ];
 let usoSite = USO_SITES[0];
+const clamp1 = (x) => (x > 1 ? 1 : x < -1 ? -1 : x);
 function kmBetween(a, b) {
   const dLa = ((b.lat - a.lat) * Math.PI) / 180, dLo = ((b.lon - a.lon) * Math.PI) / 180;
   const h = Math.sin(dLa / 2) ** 2 +
     Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLo / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
+  return 2 * 6371 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, h))));
 }
 function nearestSite() {
   return USO_SITES.reduce((b, s) => (kmBetween(s, TARGET) < kmBetween(b, TARGET) ? s : b), USO_SITES[0]);
@@ -3324,7 +3325,7 @@ function mtRays(buf, w, h, rowsHit, clonD, clatD, maxDeg, nRays, amp, seed) {
       var cd = cosD[x];
       var cosc = A + B * cd;
       if (cosc < cosMax) continue;
-      var c = Math.acos(cosc > 1 ? 1 : cosc);
+      var c = Math.acos(cosc > 1 ? 1 : cosc < -1 ? -1 : cosc);
       var frac = c / maxR;
       var sd = Math.sin(lonT[x]);
       var br = Math.atan2(sd * c2, c1 * s2 - s1 * c2 * cd);
@@ -8142,7 +8143,13 @@ const SETUP_CLAMP = {                                            // a bent code 
   vol: [0, 1], breath: [2, 8], spaceMul: [0.5, 2], flyby: [2, 25], originMul: [0.5, 3], diveMul: [0.5, 2], arrHold: [0, 40],
   nInt: [0.3, 1], nStretch: [0.5, 3], nRepeat: [1, 8], nWarn: [2, 15], pHold: [0.5, 5], bOrbit: [4, 30], bSites: [1, 8],
   bHold: [3, 25], bFly: [3, 15], mWpm: [5, 90], mInt: [0.1, 1], sysHold: [3, 20], shipSpd: [0.1, 10], shipN: [0.1, 1], lblBack: [0, 0.8], fleetN: [0, 6],
-  voiceVol: [0, 1], spin: [0, 1.6], deepA: [0, 0.4], cloudA: [0, 0.4], cloudSpd: [0, 2], bcnHold: [0, 10], finalZ: [2, 21], uTime: [1, 100000] };
+  voiceVol: [0, 1], voiceRate: [0.6, 2], spin: [0, 1.6], deepA: [0, 0.4], skyA: [0, 0.6], cloudA: [0, 0.4], cloudSpd: [0, 2], bcnHold: [0, 10], finalZ: [2, 21], uTime: [1, 100000],
+  bridgeSec: [3, 30], bridgeVol: [0, 100], idleBack: [0, 600] };
+const SETUP_ENUM = {
+  detail: ["full", "medium", "quick", "rapid", "direct"], bTrig: ["full", "sites", "film", "off"], nShot: ["random", "nutmeg", "tewa", "fig"],
+  motion: ["full", "auto"], ret: ["flight", "always", "off"], cache: ["normal", "aggressive", "off"], earthSrc: ["photo", "procedural"],
+  sky: ["hudf", "xdf", "eso", "off"], face: ["both", "f", "m", "sketch"], voiceSex: ["m", "f", "off"], bridgeSnd: ["hum", "bed", "off"],
+  bridgeLook: ["cyan", "ember", "violet", "emerald", "prism"], bridgeStyle: ["throat", "spiral", "storm"] };
 function setupSlot(i) { const t = i.toString(36); return t.length < 2 ? "0" + t : t; }
 function setupNum(v) {                                           // .5 not 0.50000000001
   let t = (Math.round(v * 1000) / 1000).toString();
@@ -8211,13 +8218,15 @@ function setupApply(o, quiet) {                                  // the factory 
   if (!o || !o.s) return false;
   let n = 0;
   for (const k of Object.keys(o.s)) {
+    if (!Object.prototype.hasOwnProperty.call(S_FACTORY, k)) continue;
     const f = S_FACTORY[k];
-    if (f === undefined) continue;
     const v = o.s[k];
     if (typeof f === "boolean") { if (v === true || v === false) { S[k] = v; n++; } else if (v === "1" || v === "0") { S[k] = v === "1"; n++; } continue; }
     if (typeof f === "number") { let x = parseFloat(v); if (isFinite(x)) { const c = SETUP_CLAMP[k]; if (c) x = Math.max(c[0], Math.min(c[1], x)); S[k] = x; n++; } continue; }
-    if (typeof f === "string") { S[k] = String(v); n++; continue; }
-    if (f && typeof f === "object" && v && typeof v === "object") { S[k] = JSON.parse(JSON.stringify(v)); n++; }
+    if (typeof f === "string") { const sv = String(v).slice(0, 120), al = SETUP_ENUM[k]; if (!al || al.includes(sv)) { S[k] = sv; n++; } continue; }
+    if (f && typeof f === "object" && v && typeof v === "object" && !Array.isArray(v)) {
+      const dst = {}; for (const sk of Object.keys(f)) dst[sk] = Object.prototype.hasOwnProperty.call(v, sk) ? !!v[sk] : f[sk]; S[k] = dst; n++;
+    }
   }
   if (o.l !== undefined && isFinite(o.l)) {                      // the six voices, unpacked
     if (!S.loreBy) S.loreBy = {};
@@ -8920,7 +8929,7 @@ function satScan(sl, txt, when, lat, lon) {                      // every object
   const d = new Date(when), gm = sl.gstime(d), rd = Math.PI / 180, sun = satSunVec(when);
   const obs = { latitude: lat * rd, longitude: lon * rd, height: 0.2 };
   const zen = [Math.cos(lat * rd) * Math.cos(gm + lon * rd), Math.cos(lat * rd) * Math.sin(gm + lon * rd), Math.sin(lat * rd)];
-  const sunEl = Math.asin(zen[0] * sun[0] + zen[1] * sun[1] + zen[2] * sun[2]) / rd;
+  const sunEl = Math.asin(clamp1(zen[0] * sun[0] + zen[1] * sun[1] + zen[2] * sun[2])) / rd;
   const L = txt.split(/\r?\n/), out = [];
   for (let i = 1; i < L.length - 1; i++) {
     if (L[i].charAt(0) !== "1" || L[i + 1].charAt(0) !== "2") continue;
@@ -9311,8 +9320,8 @@ function skyAltAz(raH, dec, lat, lon, when) {
   const jd = (when || Date.now()) / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
   const gmst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T) % 360 + 360) % 360;
   const ha = (((gmst + lon - raH * 15) % 360 + 360) % 360) * Math.PI / 180, d = dec * Math.PI / 180, p = lat * Math.PI / 180;
-  const alt = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(ha)) * 180 / Math.PI;
-  const az = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(p) - Math.tan(d) * Math.cos(p)) * 180 / Math.PI + 180 + 360) % 360;
+  const alt = Math.asin(clamp1(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(ha))) * 180 / Math.PI;
+  const az = (Math.atan2(Math.sin(ha) * Math.cos(d), Math.cos(ha) * Math.sin(p) * Math.cos(d) - Math.sin(d) * Math.cos(p)) * 180 / Math.PI + 180 + 360) % 360;
   return { alt, az };
 }
 let heading = null, pointTimer = 0, pointOn = false, pointSaid = false;
@@ -9478,7 +9487,7 @@ function ntSun(ms) {                                             // the Sun: rig
   const L = 280.460 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * r;
   const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * r, eps = (23.439 - 0.0000004 * n) * r;
   const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / r;
-  return { ra: ((ra % 360) + 360) % 360 / 15, dec: Math.asin(Math.sin(eps) * Math.sin(lam)) / r, lam: ((lam / r) % 360 + 360) % 360 };
+  return { ra: ((ra % 360) + 360) % 360 / 15, dec: Math.asin(clamp1(Math.sin(eps) * Math.sin(lam))) / r, lam: ((lam / r) % 360 + 360) % 360 };
 }
 function ntMoon(ms) {                                            // the Moon, the Astronomical Almanac short series: also its parallax for the rise height
   const T = (ms / 86400000 + 2440587.5 - 2451545) / 36525, r = Math.PI / 180, s = (a) => Math.sin(a * r), c = (a) => Math.cos(a * r);
@@ -9489,12 +9498,12 @@ function ntMoon(ms) {                                            // the Moon, th
   const eps = 23.439 - 0.0130 * T;
   const l = c(bet) * c(lam), m = c(bet) * s(lam) * c(eps) - s(bet) * s(eps), n = c(bet) * s(lam) * s(eps) + s(bet) * c(eps);
   const ra = Math.atan2(m, l) / r;
-  return { ra: ((ra % 360) + 360) % 360 / 15, dec: Math.asin(n) / r, lam: ((lam % 360) + 360) % 360, bet, par };
+  return { ra: ((ra % 360) + 360) % 360 / 15, dec: Math.asin(clamp1(n)) / r, lam: ((lam % 360) + 360) % 360, bet, par };
 }
 function ntPhase(ms) {                                           // how much of the Moon is lit, from the true Sun-Moon angle
   const su = ntSun(ms), mo = ntMoon(ms), r = Math.PI / 180;
   const e = ((mo.lam - su.lam) % 360 + 360) % 360;
-  const psi = Math.acos(Math.cos(mo.bet * r) * Math.cos((mo.lam - su.lam) * r));
+  const psi = Math.acos(clamp1(Math.cos(mo.bet * r) * Math.cos((mo.lam - su.lam) * r)));
   return { e, lit: (1 - Math.cos(psi)) / 2 };
 }
 function ntAlt(which, ms, lat, lon) {                            // altitude above the horizon, minus the height it rises and sets at
@@ -9564,7 +9573,11 @@ function txf(en, v) { return tx(en).replace(/\{([a-z])\}/g, (m, k) => (k in v ? 
 function ntHM(t) { return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
 const NT_KEY = "ce5.clouds.v1";
 let ntCl = null, ntState = "", ntTick = 0, ntReq = 0, ntGpsWhy = "";
-function ntSpotR() { return [Math.round(TARGET.lat * 10) / 10, Math.round(TARGET.lon * 10) / 10]; }
+function ntSpotR() {
+  const la = isFinite(TARGET.lat) ? Math.max(-90, Math.min(90, TARGET.lat)) : 0;
+  const lo = isFinite(TARGET.lon) ? Math.max(-180, Math.min(180, TARGET.lon)) : 0;
+  return [(Math.round(la * 10) / 10) + 0, (Math.round(lo * 10) / 10) + 0];
+}
 function ntCloudAt(cl, t) {                                      // the forecast hour nearest t
   if (!cl) return null;
   const i = Math.round((t - cl.t0) / 3600000);
@@ -9853,18 +9866,28 @@ function rvInvite() {                                            // make a group
   try { navigator.clipboard.writeText(link).then(() => say("LINK COPIED \u00b7 " + link), () => say("SEND THIS LINK \u00b7 " + link)); } catch (e) { say("SEND THIS LINK \u00b7 " + link); }
 }
 function rvScore(pick, t) {                                      // the SAIC figure of merit (May, Utts et al. 1990): accuracy x reliability, 0 to 1
-  const d = new Set(t.d.split(" ")); let a = 0; for (const k of pick) if (d.has(k)) a++;
-  return pick.length && d.size ? (a / d.size) * (a / pick.length) : 0;
+  const u = new Set(pick || []), d = new Set((t && t.d ? t.d : "").split(" ").filter(Boolean));
+  let a = 0; for (const k of u) if (d.has(k)) a++;
+  return u.size && d.size ? (a / d.size) * (a / u.size) : 0;
 }
-function rvOdds(n, k) {                                          // the chance of k or more hits in n tries at 1 in 4 by luck alone
-  let p = 0; for (let i = k; i <= n; i++) { let c = 1; for (let j = 0; j < i; j++) c = c * (n - j) / (j + 1); p += c * Math.pow(0.25, i) * Math.pow(0.75, n - i); } return p;
+function rvOdds(n, k) {                                          // exact log-space binomial tail: P(X >= k) for X ~ Bin(n, 1/4), overflow-free for any n
+  if (!(n > 0) || k <= 0) return 1;
+  if (k > n) return 0;
+  const lf = new Float64Array(n + 1);
+  for (let i = 2; i <= n; i++) lf[i] = lf[i - 1] + Math.log(i);
+  const lq = Math.log(0.25), lr = Math.log(0.75);
+  let p = 0;
+  for (let i = k; i <= n; i++) p += Math.exp(lf[n] - lf[i] - lf[n - i] + i * lq + (n - i) * lr);
+  return p > 1 ? 1 : p < 0 ? 0 : p;
 }
 function rvRecord() {
   const L = rvRead(), n = L.length; if (!n) return "NO SESSIONS YET.";
   const h = L.reduce((a, r) => a + (r.hit || 0), 0), hs = Math.round(h * 10) / 10;
   let line = n + " SESSION" + (n === 1 ? "" : "S") + " · " + hs + " HIT" + (hs === 1 ? "" : "S") + " · CHANCE ALONE WOULD GIVE ABOUT " + (Math.round(n * 2.5) / 10);
-  if (n >= 5 && h > n / 4) { const p = rvOdds(n, Math.round(h)); line += " · ODDS OF DOING THIS WELL BY LUCK: ABOUT 1 IN " + Math.max(1, Math.round(1 / p)); }
-  else if (n < 5) line += " · AFTER 5 SESSIONS IT SAYS HOW LIKELY YOUR SCORE IS BY LUCK";
+  if (n >= 5 && h > n / 4) {
+    const p = rvOdds(n, Math.round(h));
+    line += " · ODDS OF DOING THIS WELL BY LUCK: " + (!(p > 1e-9) ? "OVER 1 IN 1,000,000,000" : "ABOUT 1 IN " + Math.max(1, Math.round(1 / p)));
+  } else if (n < 5) line += " · AFTER 5 SESSIONS IT SAYS HOW LIKELY YOUR SCORE IS BY LUCK";
   return line;
 }
 function rvMap(t) {                                              // satellite imagery around the place, the spot ringed in the middle
