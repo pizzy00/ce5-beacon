@@ -4,9 +4,21 @@ A contact console for the night sky, in your pocket.
 
 **Live:** https://pizzy00.github.io/ce5-beacon/
 
-Pick an alien star system on a turning sky, press START, and ride Polaris to Sol to Luna to Earth, then descend on real satellite imagery onto the exact spot you are standing. A breath bar keeps the pace. A calm voice reads the first-night guide in nine languages. Each system carries a portrait of who you are calling, drawn from witness accounts. The Hubble Ultra Deep Field sits behind the chart. Nearly everything is a setting.
+Pick an alien star system on a turning sky, press START, and ride Polaris to Sol to Luna to Earth, then descend on real satellite imagery onto the exact spot you are standing. A breath bar keeps the pace. Uncle Fu narrates a 19-step first-night guide in the selected app language. Each system carries a portrait of who you are calling, drawn from witness accounts. The Hubble Ultra Deep Field sits behind the chart. Nearly everything is a setting.
 
 The console installs as a home-screen app. After the first successful cache fill, the chart, sky preview and journal work offline. Weather and map imagery need a connection. The public board is read-only by default.
+
+## First-night guide
+
+Open Settings and select **Show the first-night guide again**, or [jump to the new controls](https://pizzy00.github.io/ce5-beacon/?noopen&guide=10). Use the circular arrow to hear a step again. Steps 17 and 18 preview the controls that appear after landing without starting a trip.
+
+The guide keeps one narrator even when you choose a different portrait voice. Mute and None silence the guide. Eight languages use the original Qwen3-TTS Uncle Fu voice. Hindi and Arabic use Chatterbox Multilingual with the synthetic English Uncle Fu recording as a reference. All ten sets of recordings are included in the offline cache.
+
+## Astral projection
+
+Tap the ringed planet under the eye or [open the visualization](https://pizzy00.github.io/ce5-beacon/?noopen&astral=1). Select a planet, the Moon, a landmark, or a point on Earth. Tap **Listen** for spoken instructions. **Start loop** repeats a 48-second approach and retreat. **Pause** holds the view. **Return** takes you to the picker and the close button returns to the chart.
+
+This is a guided imagination exercise. Earth and Moon use the console's maps. Other planets are illustrations. The point stays in memory and does not change the beacon location. No map service, GPS permission or active session is needed.
 
 ## Tonight's sky
 
@@ -42,7 +54,7 @@ then open http://localhost:8000/ in Chrome. It needs to be served over http, not
 
 - `index.html` is the whole app: the star chart, the shaded Earth, the journey stages, the descent, the settings, the guide.
 - `styles.css` and `sw.js` are the sheet and the service worker (offline cache). `room.js` is the group-session transport over `vendor/peerjs/`.
-- `voice/` holds the guide and the system read-outs, him and her, in English, Spanish, Portuguese, French, German, Russian, Chinese and Japanese.
+- `voice/` holds the guide in ten languages and the two system voices in English, Spanish, Portuguese, French, German, Russian, Chinese and Japanese.
 - `sky/` holds the photographs behind the chart. `earth/` holds the day, night and cloud maps. `species/` holds the portraits. `photos/` holds the missile photographs shown after the flash. `lang/` holds the interface translations.
 
 ## Credits
@@ -50,7 +62,7 @@ then open http://localhost:8000/ in Chrome. It needs to be served over http, not
 - Sky photographs: Hubble Ultra Deep Field 2014, NASA, ESA, H. Teplitz and M. Rafelski (IPAC/Caltech), A. Koekemoer (STScI), R. Windhorst (ASU), Z. Levay (STScI). Hubble eXtreme Deep Field, NASA, ESA, G. Illingworth, D. Magee, P. Oesch (UCSC), R. Bouwens (Leiden) and the HUDF09 team. The Milky Way panorama, ESO / S. Brunier. All CC BY 4.0.
 - Earth maps: NASA Blue Marble and Black Marble, public domain.
 - Satellite tiles on the descent: their providers are credited on the map.
-- Voices: generated with Qwen3-TTS on a local GPU. No real person's voice was used.
+- Voices: generated with Qwen3-TTS and Chatterbox Multilingual on a local GPU. No real person's voice was used.
 - Missile photographs: US Air Force, US Navy and Department of Defense releases, public domain.
 - Built with Claude Code over three weeks of evenings, tested on a phone and a tablet before every push.
 

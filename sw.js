@@ -3,7 +3,7 @@
    and the two data files are all held locally. Live things (the travellers board, the satellite
    tiles of your own roof) are tried on the network first and simply fall away when there is none. */
 
-const VER = "ce5-v98";
+const VER = "ce5-v99";
 const SHELL = VER + "-shell";
 const LIVE = VER + "-live";
 
@@ -12,7 +12,8 @@ const PRECACHE = [
   "./",
   "./index.html",
   "./stats.html",
-  "./styles.css?v=54",
+  "./astral.js?v=1",
+  "./styles.css?v=55",
   "./manifest.json",
   "./vendor/leaflet/leaflet.js?v=1",
   "./vendor/leaflet/leaflet.min.css?v=1",
@@ -31,8 +32,10 @@ const PRECACHE = [
   "./earth/moon.jpg",
   "./sky/hudf.jpg",
   "./species/greys-f.jpg", "./species/greys-m.jpg", "./species/nordics-f.jpg", "./species/nordics-m.jpg", "./species/sirians-f.jpg", "./species/sirians-m.jpg", "./species/arcturians-f.jpg", "./species/arcturians-m.jpg", "./species/lyrans-f.jpg", "./species/lyrans-m.jpg", "./species/orion-f.jpg", "./species/orion-m.jpg", "./species/andromedans-f.jpg", "./species/andromedans-m.jpg", "./species/reptilians-f.jpg", "./species/reptilians-m.jpg", "./species/eben-f.jpg", "./species/eben-m.jpg", "./species/archquloid-f.jpg", "./species/archquloid-m.jpg", "./species/quadloid-f.jpg", "./species/quadloid-m.jpg", "./species/trantaloid-f.jpg", "./species/trantaloid-m.jpg", "./species/trantmask-f.jpg", "./species/trantmask-m.jpg", "./species/plejaren-f.jpg", "./species/plejaren-m.jpg", "./species/oriongrey-f.jpg", "./species/oriongrey-m.jpg",
-  "./voice/guide-1.mp3", "./voice/guide-2.mp3", "./voice/guide-3.mp3", "./voice/guide-4.mp3", "./voice/guide-5.mp3", "./voice/guide-6.mp3", "./voice/guide-7.mp3", "./voice/guide-8.mp3", "./voice/guide-9.mp3", "./voice/sys-zeta.mp3", "./voice/sys-plei.mp3", "./voice/sys-siri.mp3", "./voice/sys-arct.mp3", "./voice/sys-vega.mp3", "./voice/sys-orio.mp3", "./voice/sys-andr.mp3", "./voice/sys-proc.mp3", "./voice/sys-drac.mp3", "./voice/sys-erid.mp3", "./voice/sys-acen.mp3",
-  "./voice/f/guide-1.mp3", "./voice/f/guide-2.mp3", "./voice/f/guide-3.mp3", "./voice/f/guide-4.mp3", "./voice/f/guide-5.mp3", "./voice/f/guide-6.mp3", "./voice/f/guide-7.mp3", "./voice/f/guide-8.mp3", "./voice/f/guide-9.mp3", "./voice/f/sys-zeta.mp3", "./voice/f/sys-plei.mp3", "./voice/f/sys-siri.mp3", "./voice/f/sys-arct.mp3", "./voice/f/sys-vega.mp3", "./voice/f/sys-orio.mp3", "./voice/f/sys-andr.mp3", "./voice/f/sys-proc.mp3", "./voice/f/sys-drac.mp3", "./voice/f/sys-erid.mp3", "./voice/f/sys-acen.mp3",
+  "./voice/sys-zeta.mp3", "./voice/sys-plei.mp3", "./voice/sys-siri.mp3", "./voice/sys-arct.mp3", "./voice/sys-vega.mp3", "./voice/sys-orio.mp3", "./voice/sys-andr.mp3", "./voice/sys-proc.mp3", "./voice/sys-drac.mp3", "./voice/sys-erid.mp3", "./voice/sys-acen.mp3",
+  "./voice/f/sys-zeta.mp3", "./voice/f/sys-plei.mp3", "./voice/f/sys-siri.mp3", "./voice/f/sys-arct.mp3", "./voice/f/sys-vega.mp3", "./voice/f/sys-orio.mp3", "./voice/f/sys-andr.mp3", "./voice/f/sys-proc.mp3", "./voice/f/sys-drac.mp3", "./voice/f/sys-erid.mp3", "./voice/f/sys-acen.mp3",
+  ...["", "de/", "es/", "fr/", "ja/", "pt/", "ru/", "zh/", "hi/", "ar/"].flatMap(folder =>
+    Array.from({ length: 20 }, (_, i) => "./voice/" + folder + "guide-" + (i + 1) + ".mp3")),
   "./pursue.json",
   "./uso.json",
   "./lang/es.json", "./lang/fr.json", "./lang/pt.json", "./lang/de.json", "./lang/zh.json",
@@ -52,7 +55,7 @@ self.addEventListener("install", (e) => {
       const worker = () => (q.length ? c.add(new Request(new URL(q.shift(), self.registration.scope), {cache:"reload"})).catch(() => null).then(worker) : Promise.resolve());
       return Promise.all([worker(), worker(), worker(), worker()]).then(async () => {
         // A failed essential download must not evict the last working offline version.
-        for (const key of ["./", "./styles.css?v=54", "./vendor/leaflet/leaflet.js?v=1"]) {
+        for (const key of ["./", "./styles.css?v=55", "./astral.js?v=1", "./vendor/leaflet/leaflet.js?v=1"]) {
           if (!await c.match(key)) throw new Error("Incomplete offline install");
         }
       });

@@ -1121,14 +1121,27 @@ svg.shp { width: 72px; height: 54px; fill: none; stroke: var(--amber, #ffc46b);
   transition: left 0.45s ease, top 0.45s ease, width 0.45s ease, height 0.45s ease, border-radius 0.45s ease; }
 #guideCard { position: absolute; left: 50%; transform: translateX(-50%); width: min(92vw, 430px); box-sizing: border-box;
   background: rgba(6,6,16,0.97); border: 1px solid rgba(255,196,107,0.55); border-radius: 8px; padding: 14px 16px 12px; color: var(--ink); transition: top 0.45s ease; }
+#guideDemo { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; padding: 9px; border-radius: 8px; background: #292725; pointer-events: none; }
+#guideDemo[hidden], #guideListen[hidden] { display: none; }
+#guideDemo .key { flex: none; min-width: 60px; padding: 9px; text-align: center; }
+#guideCard { overflow-y: auto; overscroll-behavior: contain; }
+.guideTop { display: flex; align-items: center; justify-content: space-between; }
+#guideListen { background: transparent; font-size: 19px; line-height: 1; cursor: pointer; min-width: 40px; min-height: 32px; }
 #guideStep { font-size: 10px; letter-spacing: 0.22em; color: var(--amber-dim); }
 #guideHd { font-size: 17px; letter-spacing: 0.14em; color: #fff1d6; margin: 6px 0 6px; }
 #guideTx { font-size: 12.5px; line-height: 1.55; color: rgba(232,226,212,0.88); text-transform: none; letter-spacing: 0.02em; }
 .guideBtns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 12px; }
-.guideNav { display: flex; gap: 10px; margin-left: auto; }   /* skip, back, next move to their own row as one piece when the words run long */
+.guideNav { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }   /* skip, back, next move to their own row as one piece when the words run long */
 #guideBack.hide { display: none; }
-#guideLang { margin-right: auto; opacity: 0.85; }   /* the language, on the left, like the key up the side */
-.guideBtns .setBtn { cursor: pointer; padding: 7px 16px; }
+#guideLang { margin-inline-end: auto; opacity: 0.85; }   /* the language, on the left, like the key up the side */
+.guideBtns .setBtn { cursor: pointer; padding: 9px clamp(6px, 2vw, 14px); }
+@media (max-height: 480px) {
+  #guideCard { width: min(82vw, 390px); padding: 8px 12px; }
+  #guideHd { font-size: 14px; margin: 2px 0; }
+  #guideTx { font-size: 12px; line-height: 1.35; }
+  .guideBtns { margin-top: 6px; gap: 5px; }
+}
 #guideNext { background: rgba(107,227,255,0.12); }
 @media (min-width: 700px) { #guideHd { font-size: 20px; } #guideTx { font-size: 14px; } }
 
@@ -1163,3 +1176,53 @@ svg.shp { width: 72px; height: 54px; fill: none; stroke: var(--amber, #ffc46b);
   background: rgba(0,0,0,0.6); border: 1px solid rgba(169,255,198,0.12); border-radius: 10px; }
 #bBeginMore { display: inline-block; margin-top: 16px; cursor: pointer; letter-spacing: 0.2em; }
 #beginMore.hide, #bBeginMore.hide { display: none; }
+
+/* Astral projection */
+#bAstral, #astralHint { position: fixed; z-index: 9; color: #c2bbff; background: #0d0b1e;
+  border: 1px solid #9788dc; border-radius: 4px; top: calc(348px + env(safe-area-inset-top, 0px)); }
+#bAstral { right: 10px; width: 30px; height: 30px; padding: 4px; display: grid; place-items: center; }
+#bAstral svg { width: 20px; height: 20px; }
+#bAstral.callout { box-shadow: 0 0 15px #9788dc; }
+#astralHint { right: 48px; font-size: 10px; padding: 6px; text-transform: uppercase; pointer-events: none; }
+@media (max-height: 510px) {
+  #bAstral { right: 48px; top: calc(158px + env(safe-area-inset-top, 0px)); }
+  #astralHint { right: 86px; top: calc(158px + env(safe-area-inset-top, 0px)); }
+}
+body.intro #bAstral, body.run #bAstral, body.active #bAstral, #astralHint.hide, #astralPick.hide, #astralPick [hidden] { display: none; }
+#astralPick { position: fixed; inset: 0; z-index: 26; background: #01030cc9; display: grid; place-items: center;
+  font-size: 13px; line-height: 1.55; letter-spacing: .025em; color: #e6e5f7; text-transform: none; }
+#astralCard { position: relative; width: min(92vw, 440px); max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px; box-sizing: border-box; border: 1px solid #69628e; border-radius: 10px; background: #080916; }
+#astralScene { width: 100%; height: clamp(110px, 20vh, 192px); border-radius: 6px; display: block; margin: 12px auto; }
+#astralCard button, #astralCard select, #astralCard input { font: inherit; color: #e4e3ff; padding: 8px 12px;
+  background: #14142c; border: 1px solid #7168a2; border-radius: 5px; min-height: 38px; box-sizing: border-box; }
+#astralCard button, #astralCard select { cursor: pointer; }
+#astralCard button:hover, #astralCard button:focus-visible { border-color: var(--cyan); }
+#astralCard #astralClose { position: absolute; inset-inline-end: 10px; top: 10px; background: transparent; border: 0; font-size: 16px; }
+#astralTitle { margin: 3px 28px 0 0; text-transform: uppercase; color: #e7e4ff; font-size: 18px; letter-spacing: .09em; }
+#astralType, #astralDestLabel { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #c2bbff; }
+#astralCard select, #astralCard input { display: block; width: 100%; margin-top: 4px; }
+#astralCard h3 { font-size: 14px; margin: 8px 0; color: var(--amber); }
+#astralGuide { margin: 6px 0 14px; }
+#astralCard #astralStart, #astralCard #astralReturn { background: #d4ccff; color: #101226; font-weight: bold; }
+#astralStart { width: 100%; }
+#astralMapHelp { margin: 8px 0; }
+#astralMap { position: relative; cursor: crosshair; }
+#astralMap img { display: block; width: 100%; aspect-ratio: 2; }
+#astralMap i { position: absolute; width: 9px; height: 9px; border: 2px solid white; background: #fe734c;
+  border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 3px black; pointer-events: none; }
+.astralPair { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.astralPair label { flex: 1; min-width: 0; }
+#astralError { color: #ffba93; }
+#astralPick.viewing #astralCard { border: 0; border-radius: 0; width: 100%; height: 100%; max-height: none; background: black; }
+#astralPick.viewing #astralScene { position: absolute; inset: 0; height: 100%; margin: 0; border-radius: 0; }
+#astralPick.viewing #astralTitle, #astralPick.viewing #astralType { position: relative; z-index: 1; text-align: center; margin: 0; }
+#astralPick.viewing #astralType { margin-top: max(10px,env(safe-area-inset-top)); }
+#astralControls { position: absolute; bottom: max(28px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(85vw,380px); text-align: center; }
+#astralName { text-transform: uppercase; letter-spacing: .16em; text-shadow: 0 1px 5px #000; }
+#astralControls button { flex: 1; }
+body.run #bGuide, body.active #bGuide, body.run #bAstralInfo, body.active #bAstralInfo { display: none; }
+#astralCard #astralTitle { margin-inline: 0 28px; }
+#astralPick.viewing #astralTitle { margin-inline: 0; }
+#astralCard:has(#astralGeo:not([hidden])) #astralScene { height: 112px; }
+#astralPick.viewing #astralCard #astralScene { height: 100%; }

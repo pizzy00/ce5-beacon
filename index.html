@@ -41,7 +41,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css?v=1" />
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=54" />
+<link rel="stylesheet" href="styles.css?v=55" />
 </head>
 <body class="intro introHud">
 
@@ -115,7 +115,7 @@
       <label class="setChk"><input type="checkbox" id="ckBuzzBridge" checked />THE ROSEN BRIDGE · A SLOW THROB THAT QUICKENS THROUGH THE THROAT</label>
       <div class="bdBtns"><span class="setBtn" id="bBuzzTest">TRY THE BUZZ</span></div>
       <div class="setStat" id="buzzStat" data-nol10n></div>
-      <div class="setLbl">THE VOICE &#8212; READS THE FIRST-NIGHT GUIDE, AND WHO YOU ARE CALLING WHEN YOU PICK A SYSTEM OR TAP THEIR PORTRAIT</div>
+      <div class="setLbl" id="guideVoiceNote" data-nol10n>VOICE FOR SYSTEMS AND PORTRAITS. UNCLE FU READS THE GUIDE. NONE SILENCES BOTH.</div>
       <select id="selVoice">
         <option value="m" selected>HIM &#8212; DEEP AND SLOW</option>
         <option value="f">HER &#8212; VIVIAN, WARM AND SLOW</option>
@@ -476,7 +476,7 @@
 <div id="info" class="hide">
   <div id="infoCard">
     <div class="setHead display">CE-5 PROTOCOL — FIELD CARD <span id="bInfoClose">✕</span></div>
-    <div class="bdBtns col" style="margin: 10px 0 4px"><span class="setBtn" id="bAppLog">APPLICATION LOG — EVERY CHANGE, DATED, IN THE OPEN</span><span class="setBtn" id="bPriv">PRIVACY — WHAT WE DO AND DO NOT COLLECT</span><span class="setBtn" id="bSee">COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO</span><span class="setBtn" id="bShape">THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT</span><span class="setBtn" id="bBrief" data-nol10n>THE 2025&#8211;2026 RECORD &#183; HEARINGS, PURSUE, PSIONICS &amp; NEW WORLDS</span><span class="setBtn" id="bNightInfo">TONIGHT'S SKY &#183; WHEN IT GETS DARK, THE MOON AND THE CLOUDS</span><span class="setBtn" id="bRvInfo">REMOTE VIEWING &#183; A BLIND PRACTICE ON THE PLACES IN THE LORE, SCORED AGAINST CHANCE</span></div>
+    <div class="bdBtns col" style="margin: 10px 0 4px"><span class="setBtn" id="bAppLog">APPLICATION LOG — EVERY CHANGE, DATED, IN THE OPEN</span><span class="setBtn" id="bPriv">PRIVACY — WHAT WE DO AND DO NOT COLLECT</span><span class="setBtn" id="bSee">COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO</span><span class="setBtn" id="bShape">THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT</span><span class="setBtn" id="bBrief" data-nol10n>THE 2025&#8211;2026 RECORD &#183; HEARINGS, PURSUE, PSIONICS &amp; NEW WORLDS</span><span class="setBtn" id="bNightInfo">TONIGHT'S SKY &#183; WHEN IT GETS DARK, THE MOON AND THE CLOUDS</span><span class="setBtn" id="bRvInfo">REMOTE VIEWING &#183; A BLIND PRACTICE ON THE PLACES IN THE LORE, SCORED AGAINST CHANCE</span><span class="setBtn" id="bAstralInfo" data-nol10n>ASTRAL PROJECTION</span></div>
     <div class="setRow">
       <div class="setLbl">WHAT IT IS</div>
       <div class="infoP">A <b>Close Encounter of the Fifth Kind</b> is contact that people initiate on purpose
@@ -1060,6 +1060,41 @@
     <path d="M3 12s3.4-5.5 9-5.5S21 12 21 12s-3.4 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
     <path d="M12 1.5v3M12 19.5v3M1.5 12h0M22.5 12h0"/></svg>
 </button>
+<button type="button" id="bAstral" title="Astral projection" aria-label="Astral projection">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <circle cx="12" cy="12" r="6.7"/><ellipse cx="12" cy="12" rx="11.6" ry="3.1" transform="rotate(-32 12 12)"/>
+    <path d="M4 2v4M2 4h4M20 18v4m-2-2h4"/>
+  </svg>
+</button>
+<div id="astralHint" class="hide display"></div>
+<div id="astralPick" class="hide" role="dialog" aria-modal="true" aria-labelledby="astralTitle">
+  <div id="astralCard">
+    <button type="button" id="astralClose">&#10005;</button>
+    <div class="display" id="astralType"></div>
+    <h2 class="display" id="astralTitle"></h2>
+    <canvas id="astralScene" aria-hidden="true"></canvas>
+    <div id="astralSetup">
+      <label for="astralDest" id="astralDestLabel"></label>
+      <select id="astralDest"></select>
+      <div id="astralGeo" hidden>
+        <div id="astralMapHelp"></div>
+        <div id="astralMap"><img src="earth/day.jpg" alt="" draggable="false"/><i></i></div>
+        <div class="astralPair">
+          <label><span id="astralLatLabel"></span><input type="number" id="astralLat" min="-90" max="90" step="any" required dir="ltr"/></label>
+          <label><span id="astralLonLabel"></span><input type="number" id="astralLon" min="-180" max="180" step="any" required dir="ltr"/></label>
+        </div>
+        <div role="alert" id="astralError"></div>
+      </div>
+      <div class="astralPair"><h3 id="astralHow"></h3><button type="button" id="astralListen"></button></div>
+      <p id="astralGuide"></p>
+      <button type="button" id="astralStart"></button>
+    </div>
+    <div id="astralControls" hidden>
+      <div class="display" id="astralName"></div>
+      <div class="astralPair"><button type="button" id="astralPause"></button><button type="button" id="astralReturn"></button></div>
+    </div>
+  </div>
+</div>
 <div id="fade"></div>
 <div id="crt"></div>
 <div id="vig"></div>
@@ -1067,9 +1102,10 @@
 <div id="redB"></div>
 
 <div id="guide" class="hide" dir="ltr" role="dialog" aria-label="First-night guide">
+  <div id="guideDemo" hidden aria-hidden="true"></div>
   <div id="guideSpot"></div>
   <div id="guideCard">
-    <div id="guideStep" class="display">1 / 9</div>
+    <div class="guideTop"><div id="guideStep" class="display" dir="ltr"></div><button type="button" id="guideListen" class="setBtn">&#8635;</button></div>
     <div id="guideHd" class="display"></div>
     <div id="guideTx"></div>
     <div class="guideBtns"><span class="setBtn" id="guideLang">ENGLISH ▾</span><span class="guideNav"><span class="setBtn" id="guideSkip">SKIP</span><span class="setBtn hide" id="guideBack">BACK</span><span class="setBtn" id="guideNext">NEXT</span></span></div>
@@ -3656,7 +3692,7 @@ function lblFlush() {
   const q = LBL; LBL = null;
   q.sort((a, b) => b.pri - a.pri);
   const kept = [];
-  for (const id of ["bFull", "bMute", "bLang", "bRed", "bShare", "bRoom", "bIdea", "bNight", "bRv"]) {         // the buttons up the right side are not free ground
+  for (const id of ["bFull", "bMute", "bLang", "bRed", "bShare", "bRoom", "bIdea", "bNight", "bRv", "bAstral"]) {         // the buttons up the right side are not free ground
     const el = $(id); if (!el) continue;
     const r = el.getBoundingClientRect(); if (r.width < 1) continue;
     kept.push({ x0: r.left - 4, y0: r.top - 4, x1: r.right + 4, y1: r.bottom + 4, must: true, text: "" });
@@ -4540,9 +4576,9 @@ function fpsTick(t) {
   fpsRaf = requestAnimationFrame(fpsTick);
 }
 let fsShown = false, calloutQueue = [];
-const CORNER_KEYS = [["fsHint", "bFull"], ["muteHint", "bMute"], ["langHint", "bLang"], ["redHint", "bRed"], ["shareHint", "bShare"], ["roomHint", "bRoom"], ["ideaHint", "bIdea"], ["nightHint", "bNight"], ["rvHint", "bRv"]];   // top to bottom, tonight's sky under the hand
+const CORNER_KEYS = [["fsHint", "bFull"], ["muteHint", "bMute"], ["langHint", "bLang"], ["redHint", "bRed"], ["shareHint", "bShare"], ["roomHint", "bRoom"], ["ideaHint", "bIdea"], ["nightHint", "bNight"], ["rvHint", "bRv"], ["astralHint", "bAstral"]];   // top to bottom, tonight's sky under the hand
 function fsCallout() {                                           // the corner keys introduce themselves one at a time
-  if (fsShown || document.fullscreenElement) return;
+  if (fsShown || document.fullscreenElement || guideAt >= 0 || cardUp()) return;
   fsShown = true;
   const HOLD = 2000, GAP = 200;                                 // long enough to read one line, then hand over
   CORNER_KEYS.forEach(([hid, bid], i) => {
@@ -4566,28 +4602,830 @@ function fsCalloutOff() {                                        // whatever is 
     const b = $(bid); if (b) b.classList.remove("callout");
   }
 }
-/* ---------------- the first-night guide: nine spotlights, once ----------------
-   START, the arrows, the Earth, LOG, GPS, the gear, then the moon, share and people keys. Shown on the first open after the opening, then never again unless asked
-   for from SCREEN in settings. */
+/* First-night guide. The array order is also the recording number in every language.
+   Preview the controls that only appear after landing without running a session. */
 const GUIDE_KEY = "ce5.guide.v1";
 const GUIDE = [
   { el: "bEngage", hd: "THE START BUTTON", tx: "Pick a system. Then flip the safety cover up on START and press it again: the console carries you from their world to your own roof, stage by stage. Tap the screen during a run to skip a stage." },
   { el: ["bLocL", "bLocR"], hd: "THE ARROWS", tx: "The green line in the CRT lists the possible contacts. Step through them with the arrows, drag the line, or tap a name to choose it." },
   { earth: true, hd: "THE EARTH", tx: "Pinch into the Earth, or double-tap it, to bring the world up front: the old sky-aligned places, the Triangle, and where you stand." },
   { el: "bBoard", hd: "THE LOG KEY", tx: "The console rolled you a call sign. Press LOG to see your trips, roll a new name, or type your own." },
-  { el: "bGps", hd: "THE GPS KEY", tx: "Press GPS to set where you stand, so the descent lands on your own roof. Your position stays on this phone. The app never sends it anywhere." },
+  { el: "bGps", hd: "THE GPS KEY", tx: "Tap GPS to set your landing spot. Map tiles use the area you choose. Tonight’s Sky checks the weather with a rounded location." },
   { el: "bGear", hd: "THE GEAR", tx: "Everything lives here: the lore switches, the journey, the Rosen bridge, the flash, the sound. Every change saves on this device." },
   { el: "bRed", hd: "THE MOON KEY", tx: "Press the moon and the whole screen goes deep red, so your night eyes survive the phone. Press it again for colour. The same switch lives under SCREEN in settings." },
   { el: "bShare", hd: "THE SHARE KEY", tx: "Press SHARE for a card of the sky tonight, or of the system you picked, with the link to this console on it. Send it to whoever should be out there with you." },
-  { el: "bRoom", hd: "THE PEOPLE KEY", tx: "Press the people to open a room. One phone leads, the others join with four letters, and the host's START flies every phone together. Only the timing and the settings travel. Never where you are." }
+  { el: "bRoom", hd: "THE PEOPLE KEY", tx: "Press the people to open a room. One phone leads, the others join with four letters, and the host's START flies every phone together. Only the timing and the settings travel. Never where you are." },
+  { el: "bInfo", hd: "FIELD GUIDE", tx: "Tap the information button to read the contact protocol and explore the sources behind the star chart." },
+  { el: "bFull", hd: "FULL SCREEN", tx: "Tap the corner frame to fill the screen. Tap it again to return to your browser." },
+  { el: "bMute", hd: "SOUND", tx: "Tap the speaker to mute everything, including my voice. Tap again to bring the sound back." },
+  { el: "bLang", hd: "LANGUAGE", tx: "Tap the changing letter to choose your language. You can also switch languages right here in the guide." },
+  { el: "bIdea", hd: "IDEAS", tx: "Tap the raised hand to write an idea. Save your draft on this device and come back to it later." },
+  { el: "bNight", hd: "TONIGHT’S SKY", tx: "Tap the cloud and slide through the night. Pick a destination, or open Research Stars to trace a star’s path." },
+  { el: "bRv", hd: "REMOTE VIEWING", tx: "Tap the eye to start a blind practice. Describe and sketch the hidden place, then reveal it and compare." },
+  { preview: ["bTone", "bSend", "bTarget"], hd: "AFTER LANDING", tx: "Use Tone to toggle the sound, Send to repeat your Morse message, and Retarget to move the beacon on the map." },
+  { preview: ["bMark", "bCard", "bReplay"], hd: "YOUR SIGHTING", tx: "Press Mark when you see something. Card shares a picture of your trip. Replay takes you back to the chart." },
+  { el: "bAstral", hd: "ASTRAL PROJECTION", tx: "Tap the ringed planet. Choose a destination, then start the loop to explore it in your imagination." }
 ];
-const GUIDE_L10N = {"es": {"btn": {"back": "ATRÁS", "next": "SIGUIENTE", "skip": "SALTAR", "done": "LISTO"}, "guide": [["EL BOTÓN START", "Elige un sistema. Luego levanta la tapa de seguridad de START y púlsalo otra vez: la consola te lleva desde su mundo hasta tu propio tejado, etapa por etapa. Toca la pantalla durante un viaje para saltar una etapa."], ["LAS FLECHAS", "La línea verde del monitor muestra los posibles contactos. Recórrelos con las flechas, arrastra la línea o toca un nombre para elegirlo."], ["LA TIERRA", "Pellizca la Tierra, o tócala dos veces, para traer el mundo al frente: los antiguos lugares alineados con el cielo, el Triángulo y el sitio donde estás."], ["LA TECLA LOG", "La consola te asignó un indicativo. Pulsa LOG para ver tus viajes, sortear un nombre nuevo o escribir el tuyo."], ["LA TECLA GPS", "Pulsa GPS para fijar dónde estás, y así el descenso aterriza en tu propio tejado. Tu posición se queda en este teléfono. La aplicación nunca la envía a ningún sitio."], ["EL ENGRANAJE", "Aquí vive todo: los interruptores de las historias, el viaje, el puente de Rosen, el destello, el sonido. Cada cambio se guarda en este dispositivo."], ["LA TECLA DE LA LUNA", "Pulsa la luna y toda la pantalla se vuelve rojo oscuro, para que tus ojos nocturnos sobrevivan al teléfono. Púlsala otra vez para volver al color. El mismo interruptor está en PANTALLA, dentro de los ajustes."], ["LA TECLA COMPARTIR", "Pulsa COMPARTIR para crear una tarjeta del cielo de esta noche, o del sistema que elegiste, con el enlace a esta consola. Envíasela a quien debería estar ahí fuera contigo."], ["LA TECLA DE LAS PERSONAS", "Pulsa las personas para abrir una sala. Un teléfono dirige, los demás entran con cuatro letras, y el START del anfitrión hace volar todos los teléfonos a la vez. Solo viajan el tiempo y los ajustes. Nunca dónde estás."]]}, "pt": {"btn": {"back": "VOLTAR", "next": "SEGUINTE", "skip": "PULAR", "done": "PRONTO"}, "guide": [["O BOTÃO START", "Escolha um sistema. Depois levante a tampa de segurança do START e aperte de novo: o console leva você do mundo deles até o seu próprio telhado, etapa por etapa. Toque na tela durante a viagem para pular uma etapa."], ["AS SETAS", "A linha verde do monitor lista os contatos possíveis. Percorra-os com as setas, arraste a linha ou toque em um nome para escolhê-lo."], ["A TERRA", "Aperte a Terra com dois dedos, ou toque duas vezes, para trazer o mundo para a frente: os antigos lugares alinhados com o céu, o Triângulo e o lugar onde você está."], ["A TECLA LOG", "O console sorteou um indicativo para você. Aperte LOG para ver suas viagens, sortear um nome novo ou digitar o seu."], ["A TECLA GPS", "Aperte GPS para marcar onde você está, e a descida pousa no seu próprio telhado. Sua posição fica neste telefone. O aplicativo nunca a envia a lugar nenhum."], ["A ENGRENAGEM", "Tudo mora aqui: os interruptores das histórias, a viagem, a ponte de Rosen, o clarão, o som. Cada mudança é salva neste aparelho."], ["A TECLA DA LUA", "Aperte a lua e a tela inteira fica vermelho-escura, para que seus olhos noturnos sobrevivam ao celular. Aperte de novo para voltar à cor. O mesmo interruptor fica em TELA, nos ajustes."], ["A TECLA COMPARTILHAR", "Aperte COMPARTILHAR para criar um cartão do céu desta noite, ou do sistema que você escolheu, com o link para este console. Mande para quem deveria estar lá fora com você."], ["A TECLA DAS PESSOAS", "Aperte as pessoas para abrir uma sala. Um celular lidera, os outros entram com quatro letras, e o START do anfitrião faz todos os celulares voarem juntos. Só o tempo e os ajustes viajam. Nunca onde você está."]]}, "fr": {"btn": {"back": "RETOUR", "next": "SUIVANT", "skip": "PASSER", "done": "TERMINÉ"}, "guide": [["LE BOUTON START", "Choisissez un système. Puis relevez le capot de sécurité de START et appuyez à nouveau : la console vous emmène de leur monde jusqu'à votre propre toit, étape par étape. Touchez l'écran pendant le voyage pour sauter une étape."], ["LES FLÈCHES", "La ligne verte de l'écran liste les contacts possibles. Parcourez-les avec les flèches, faites glisser la ligne, ou touchez un nom pour le choisir."], ["LA TERRE", "Pincez la Terre, ou touchez-la deux fois, pour amener le monde devant vous : les anciens lieux alignés sur le ciel, le Triangle, et l'endroit où vous êtes."], ["LA TOUCHE LOG", "La console vous a tiré un indicatif. Appuyez sur LOG pour voir vos voyages, tirer un nouveau nom, ou taper le vôtre."], ["LA TOUCHE GPS", "Appuyez sur GPS pour indiquer où vous êtes, afin que la descente atterrisse sur votre propre toit. Votre position reste dans ce téléphone. L'application ne l'envoie jamais nulle part."], ["LA ROUE DENTÉE", "Tout vit ici : les interrupteurs des récits, le voyage, le pont de Rosen, l'éclair, le son. Chaque changement est enregistré sur cet appareil."], ["LA TOUCHE LUNE", "Appuyez sur la lune et tout l'écran passe au rouge profond, pour que vos yeux de nuit survivent au téléphone. Appuyez encore pour la couleur. Le même interrupteur se trouve sous ÉCRAN dans les réglages."], ["LA TOUCHE PARTAGER", "Appuyez sur PARTAGER pour une carte du ciel de ce soir, ou du système choisi, avec le lien vers cette console. Envoyez-la à qui devrait être dehors avec vous."], ["LA TOUCHE PERSONNES", "Appuyez sur les personnes pour ouvrir une salle. Un téléphone mène, les autres rejoignent avec quatre lettres, et le START de l'hôte fait voler tous les téléphones ensemble. Seuls le temps et les réglages voyagent. Jamais l'endroit où vous êtes."]]}, "de": {"btn": {"back": "ZURÜCK", "next": "WEITER", "skip": "ÜBERSPRINGEN", "done": "FERTIG"}, "guide": [["DIE START-TASTE", "Wähle ein System. Dann klappe die Sicherheitskappe über START hoch und drücke noch einmal: Die Konsole trägt dich von ihrer Welt bis auf dein eigenes Dach, Stufe für Stufe. Tippe während der Reise auf den Bildschirm, um eine Stufe zu überspringen."], ["DIE PFEILE", "Die grüne Zeile im Monitor zeigt die möglichen Kontakte. Gehe sie mit den Pfeilen durch, ziehe die Zeile, oder tippe auf einen Namen, um ihn zu wählen."], ["DIE ERDE", "Zieh die Erde mit zwei Fingern heran, oder tippe sie doppelt an, um die Welt nach vorn zu holen: die alten, am Himmel ausgerichteten Orte, das Dreieck, und den Ort, an dem du stehst."], ["DIE LOG-TASTE", "Die Konsole hat dir ein Rufzeichen gewürfelt. Drücke LOG, um deine Reisen zu sehen, einen neuen Namen zu würfeln oder deinen eigenen einzutippen."], ["DIE GPS-TASTE", "Drücke GPS, um festzulegen, wo du stehst, damit der Abstieg auf deinem eigenen Dach landet. Deine Position bleibt auf diesem Telefon. Die App schickt sie nirgendwohin."], ["DAS ZAHNRAD", "Hier lebt alles: die Schalter für die Erzählungen, die Reise, die Rosen-Brücke, der Blitz, der Ton. Jede Änderung wird auf diesem Gerät gespeichert."], ["DIE MOND-TASTE", "Drücke den Mond, und der ganze Bildschirm wird tiefrot, damit deine Nachtaugen das Handy überstehen. Drücke noch einmal für Farbe. Derselbe Schalter steht unter BILDSCHIRM in den Einstellungen."], ["DIE TEILEN-TASTE", "Drücke TEILEN für eine Karte des heutigen Himmels oder des gewählten Systems, mit dem Link zu dieser Konsole darauf. Schick sie dem, der mit dir draußen sein sollte."], ["DIE PERSONEN-TASTE", "Drücke die Personen, um einen Raum zu öffnen. Ein Handy führt, die anderen treten mit vier Buchstaben bei, und der START des Gastgebers lässt alle Handys zusammen fliegen. Nur Zeit und Einstellungen reisen. Nie, wo du bist."]]}, "ru": {"btn": {"back": "НАЗАД", "next": "ДАЛЕЕ", "skip": "ПРОПУСТИТЬ", "done": "ГОТОВО"}, "guide": [["КНОПКА START", "Выберите систему. Затем откиньте защитную крышку на START и нажмите ещё раз: консоль проведёт вас от их мира до вашей собственной крыши, этап за этапом. Коснитесь экрана во время полёта, чтобы пропустить этап."], ["СТРЕЛКИ", "Зелёная строка на мониторе показывает возможные контакты. Листайте их стрелками, тяните строку или коснитесь имени, чтобы выбрать его."], ["ЗЕМЛЯ", "Сведите пальцы на Земле или коснитесь её дважды, чтобы вывести мир вперёд: древние места, выровненные по небу, Треугольник и место, где вы стоите."], ["КЛАВИША LOG", "Консоль выдала вам позывной. Нажмите LOG, чтобы увидеть свои полёты, получить новое имя или ввести своё."], ["КЛАВИША GPS", "Нажмите GPS, чтобы указать, где вы стоите, и спуск закончится на вашей собственной крыше. Ваше положение остаётся в этом телефоне. Приложение никуда его не отправляет."], ["ШЕСТЕРЁНКА", "Здесь живёт всё: переключатели преданий, путешествие, мост Розена, вспышка, звук. Каждое изменение сохраняется на этом устройстве."], ["КЛАВИША ЛУНЫ", "Нажмите луну, и весь экран станет тёмно-красным, чтобы ваши ночные глаза пережили телефон. Нажмите ещё раз, чтобы вернуть цвет. Тот же переключатель есть в разделе ЭКРАН в настройках."], ["КЛАВИША ПОДЕЛИТЬСЯ", "Нажмите ПОДЕЛИТЬСЯ, чтобы сделать карточку сегодняшнего неба или выбранной системы со ссылкой на эту консоль. Отправьте её тому, кто должен быть там вместе с вами."], ["КЛАВИША ЛЮДЕЙ", "Нажмите людей, чтобы открыть комнату. Один телефон ведёт, остальные входят по четырём буквам, и START ведущего запускает все телефоны вместе. Передаются только время и настройки. Где вы находитесь, не передаётся никогда."]]}, "zh": {"btn": {"back": "上一步", "next": "下一步", "skip": "跳过", "done": "完成"}, "guide": [["启动按钮", "选一个星系。然后掀开START上的安全盖，再按一次：控制台会带你从他们的世界一路回到你自己的屋顶，一站一站地走。旅程中点一下屏幕，就可以跳过一站。"], ["箭头键", "显示器里的绿色一行列出了可能的联系对象。用箭头逐个浏览，拖动这一行，或者点一个名字来选择它。"], ["地球", "在地球上双指捏合，或者双击它，把世界拉到眼前：古老的对齐星空的遗址、三角区，还有你所在的地方。"], ["LOG键", "控制台已经为你随机生成了一个呼号。按LOG可以查看你的旅程、重新生成名字，或者输入你自己的名字。"], ["GPS键", "按GPS来设定你所在的位置，这样降落就会落在你自己的屋顶上。你的位置只保存在这部手机里。这个应用绝不会把它发送到任何地方。"], ["齿轮", "所有东西都在这里：传说的开关、旅程、罗森桥、闪光、声音。每一项改动都保存在这台设备上。"], ["月亮键", "按下月亮，整个屏幕会变成深红色，让你的夜视眼睛不被手机晃到。再按一次恢复彩色。同一个开关也在设置里的屏幕一栏。"], ["分享键", "按下分享，生成一张今晚星空或你所选星系的卡片，上面带有这个控制台的链接。把它发给应该和你一起在外面的人。"], ["人物键", "按下人物，开一个房间。一部手机带领，其他人输入四个字母加入，主持人的START会让所有手机一起飞行。只传送时间和设置，绝不传你的位置。"]]}, "ja": {"btn": {"back": "戻る", "next": "次へ", "skip": "スキップ", "done": "完了"}, "guide": [["スタートボタン", "星系を選んでください。次にSTARTの安全カバーをはね上げて、もう一度押します。コンソールが彼らの世界からあなたの家の屋根まで、段階ごとに連れていきます。旅の途中で画面をタップすると、その段階を飛ばせます。"], ["矢印キー", "モニターの緑の行に、交信できる相手が並んでいます。矢印で順に送るか、行をドラッグするか、名前をタップして選んでください。"], ["地球", "地球をピンチするか、ダブルタップすると、世界が手前に出てきます。空に合わせて建てられた古い場所、トライアングル、そしてあなたのいる場所です。"], ["LOGキー", "コンソールがあなたのコールサインを決めました。LOGを押すと、これまでの旅を見たり、新しい名前を引いたり、自分の名前を入力したりできます。"], ["GPSキー", "GPSを押して、あなたのいる場所を設定してください。降下があなたの家の屋根に着地します。位置情報はこの電話の中だけに残ります。このアプリはどこにも送りません。"], ["歯車", "すべてはここにあります。伝承のスイッチ、旅、ローゼンの橋、閃光、音。変更はすべてこの端末に保存されます。"], ["月のキー", "月を押すと画面全体が深い赤になり、暗闇に慣れた目がスマホの光で戻らずにすみます。もう一度押すと色に戻ります。同じスイッチは設定の画面の項目にもあります。"], ["共有キー", "共有を押すと、今夜の空か選んだ星系のカードができ、このコンソールへのリンクが入ります。一緒に外にいるべき人に送ってください。"], ["人のキー", "人を押すと部屋を開けます。一台が先導し、他は四文字で参加し、ホストのSTARTで全員のスマホが一緒に飛びます。送られるのは時刻と設定だけ。あなたの居場所は決して送りません。"]]}, "hi": {"btn": {"back": "पीछे", "next": "आगे", "skip": "छोड़ें", "done": "हो गया"}, "guide": [["START बटन", "कोई सिस्टम चुनें। फिर START का सुरक्षा ढक्कन ऊपर उठाएँ और उसे फिर दबाएँ: कंसोल आपको उनकी दुनिया से आपकी अपनी छत तक, एक-एक चरण में ले जाता है। सफ़र के दौरान स्क्रीन को छूकर कोई चरण छोड़ सकते हैं।"], ["तीर", "मॉनिटर की हरी पंक्ति में संभावित संपर्क दिखते हैं। तीरों से उन्हें एक-एक करके देखें, पंक्ति को खींचें, या किसी नाम को छूकर उसे चुनें।"], ["पृथ्वी", "पृथ्वी को दो उँगलियों से दबाएँ, या उस पर दो बार टैप करें, तो दुनिया सामने आ जाएगी: आकाश से मिलाकर बनाए गए पुराने स्थान, त्रिभुज, और वह जगह जहाँ आप खड़े हैं।"], ["LOG कुंजी", "कंसोल ने आपके लिए एक कॉल साइन निकाला है। LOG दबाकर अपनी यात्राएँ देखें, नया नाम निकालें, या अपना नाम लिखें।"], ["GPS कुंजी", "GPS दबाकर बताएँ कि आप कहाँ खड़े हैं, ताकि उतरना आपकी अपनी छत पर हो। आपकी स्थिति इसी फ़ोन में रहती है। ऐप उसे कहीं नहीं भेजता।"], ["गियर", "सब कुछ यहीं है: कथाओं के स्विच, यात्रा, रोज़ेन सेतु, चमक, ध्वनि। हर बदलाव इसी डिवाइस पर सहेजा जाता है।"], ["चाँद की कुंजी", "चाँद दबाएँ और पूरी स्क्रीन गहरी लाल हो जाती है, ताकि आपकी रात की आँखें फ़ोन से बची रहें। रंग वापस लाने के लिए फिर दबाएँ। यही स्विच सेटिंग्स में स्क्रीन के नीचे भी है।"], ["साझा कुंजी", "साझा दबाएँ तो आज रात के आकाश या चुने हुए तारामंडल का एक कार्ड बनता है, जिस पर इस कंसोल का लिंक होता है। इसे उसे भेजें जिसे आपके साथ बाहर होना चाहिए।"], ["लोगों की कुंजी", "लोगों को दबाकर एक कमरा खोलें। एक फ़ोन आगे चलता है, बाकी चार अक्षरों से जुड़ते हैं, और होस्ट का START सारे फ़ोन एक साथ उड़ाता है। सिर्फ समय और सेटिंग्स जाती हैं। आप कहाँ हैं, यह कभी नहीं।"]]}, "ar": {"btn": {"back": "رجوع", "next": "التالي", "skip": "تخطٍّ", "done": "تم"}, "guide": [["زر START", "اختر نظامًا نجميًا. ثم ارفع غطاء الأمان عن START واضغطه مرة أخرى: تأخذك لوحة التحكم من عالمهم إلى سطح بيتك، مرحلةً بعد مرحلة. المس الشاشة أثناء الرحلة لتخطي مرحلة."], ["الأسهم", "يعرض السطر الأخضر في الشاشة جهات الاتصال الممكنة. تنقّل بينها بالأسهم، أو اسحب السطر، أو المس اسمًا لاختياره."], ["الأرض", "اقرص الأرض بإصبعين، أو المسها مرتين، لتُحضر العالم إلى الأمام: الأماكن القديمة المُحاذية للسماء، والمثلث، والمكان الذي تقف فيه."], ["مفتاح LOG", "اختارت لك لوحة التحكم إشارة نداء. اضغط LOG لترى رحلاتك، أو تختار اسمًا جديدًا، أو تكتب اسمك."], ["مفتاح GPS", "اضغط GPS لتحديد مكانك، فيهبط النزول على سطح بيتك. يبقى موقعك في هذا الهاتف فقط. التطبيق لا يرسله إلى أي مكان أبدًا."], ["الترس", "كل شيء يعيش هنا: مفاتيح الروايات، والرحلة، وجسر روزن، والوميض، والصوت. كل تغيير يُحفظ على هذا الجهاز."], ["مفتاح القمر", "اضغط القمر فتتحول الشاشة كلها إلى أحمر عميق، لتبقى عيناك المعتادتان على الظلام سليمتين من ضوء الهاتف. اضغط مرة أخرى لعودة الألوان. المفتاح نفسه موجود تحت الشاشة في الإعدادات."], ["مفتاح المشاركة", "اضغط مشاركة لتصنع بطاقة لسماء الليلة، أو للنظام الذي اخترته، وعليها رابط هذه اللوحة. أرسلها لمن ينبغي أن يكون في الخارج معك."], ["مفتاح الأشخاص", "اضغط الأشخاص لفتح غرفة. هاتف واحد يقود، والبقية ينضمون بأربعة حروف، وضغطة START من المضيف تُطير كل الهواتف معًا. لا يُرسل إلا التوقيت والإعدادات. وأبدًا لا يُرسل مكانك."]]}};   // the six cards in every app language (English lives in GUIDE)
-const GUIDE_BTN = { next: "NEXT", skip: "SKIP", done: "DONE", back: "BACK" };
+const GUIDE_L10N = {
+  "es": {
+    "btn": {
+      "back": "ATRÁS",
+      "next": "SIGUIENTE",
+      "skip": "SALTAR",
+      "done": "LISTO",
+      "listen": "Volver a escuchar",
+      "note": "Voz para sistemas y retratos. El tío Fu lee la guía. Sin voz silencia ambos."
+    },
+    "guide": [
+      [
+        "EL BOTÓN START",
+        "Elige un sistema. Luego levanta la tapa de seguridad de START y púlsalo otra vez: la consola te lleva desde su mundo hasta tu propio tejado, etapa por etapa. Toca la pantalla durante un viaje para saltar una etapa."
+      ],
+      [
+        "LAS FLECHAS",
+        "La línea verde del monitor muestra los posibles contactos. Recórrelos con las flechas, arrastra la línea o toca un nombre para elegirlo."
+      ],
+      [
+        "LA TIERRA",
+        "Pellizca la Tierra, o tócala dos veces, para traer el mundo al frente: los antiguos lugares alineados con el cielo, el Triángulo y el sitio donde estás."
+      ],
+      [
+        "LA TECLA LOG",
+        "La consola te asignó un indicativo. Pulsa LOG para ver tus viajes, sortear un nombre nuevo o escribir el tuyo."
+      ],
+      [
+        "LA TECLA GPS",
+        "Pulsa GPS para fijar tu destino. El mapa carga imágenes de esa zona. El cielo de esta noche usa tu ubicación aproximada para consultar el tiempo."
+      ],
+      [
+        "EL ENGRANAJE",
+        "Aquí vive todo: los interruptores de las historias, el viaje, el puente de Rosen, el destello, el sonido. Cada cambio se guarda en este dispositivo."
+      ],
+      [
+        "LA TECLA DE LA LUNA",
+        "Pulsa la luna y toda la pantalla se vuelve rojo oscuro, para que tus ojos nocturnos sobrevivan al teléfono. Púlsala otra vez para volver al color. El mismo interruptor está en PANTALLA, dentro de los ajustes."
+      ],
+      [
+        "LA TECLA COMPARTIR",
+        "Pulsa COMPARTIR para crear una tarjeta del cielo de esta noche, o del sistema que elegiste, con el enlace a esta consola. Envíasela a quien debería estar ahí fuera contigo."
+      ],
+      [
+        "LA TECLA DE LAS PERSONAS",
+        "Pulsa las personas para abrir una sala. Un teléfono dirige, los demás entran con cuatro letras, y el START del anfitrión hace volar todos los teléfonos a la vez. Solo viajan el tiempo y los ajustes. Nunca dónde estás."
+      ],
+      [
+        "Guía de campo",
+        "Toca el botón de información para leer el protocolo de contacto y consultar las fuentes del mapa estelar."
+      ],
+      [
+        "Pantalla completa",
+        "Toca el marco de la esquina para ampliar la vista. Tócalo de nuevo para volver al navegador."
+      ],
+      [
+        "Sonido",
+        "Toca el altavoz para silenciar todo, incluida mi voz. Tócalo de nuevo para recuperar el sonido."
+      ],
+      [
+        "Idioma",
+        "Toca la letra que cambia para elegir tu idioma. También puedes cambiarlo aquí en la guía."
+      ],
+      [
+        "Ideas",
+        "Toca la mano para escribir una idea. Guarda el borrador en este dispositivo y revísalo más tarde."
+      ],
+      [
+        "El cielo de esta noche",
+        "Toca la nube y desliza la hora. Elige un destino o abre Estrellas en estudio para seguir la trayectoria de una estrella."
+      ],
+      [
+        "Visión remota",
+        "Toca el ojo para practicar a ciegas. Describe y dibuja el lugar oculto. Luego revélalo y compara."
+      ],
+      [
+        "Tras aterrizar",
+        "Usa Tono para activar el sonido, Enviar para repetir tu mensaje en morse y Redirigir para mover la baliza en el mapa."
+      ],
+      [
+        "Tu avistamiento",
+        "Pulsa Marcar si ves algo. Tarjeta comparte una imagen de tu viaje. Repetir te devuelve al mapa estelar."
+      ],
+      [
+        "Proyección astral",
+        "Toca el planeta con anillos. Elige un destino e inicia el bucle para explorarlo con la imaginación."
+      ]
+    ]
+  },
+  "pt": {
+    "btn": {
+      "back": "VOLTAR",
+      "next": "SEGUINTE",
+      "skip": "PULAR",
+      "done": "PRONTO",
+      "listen": "Ouvir novamente",
+      "note": "Voz dos sistemas e retratos. O tio Fu lê o guia. Sem voz desativa ambas."
+    },
+    "guide": [
+      [
+        "O BOTÃO START",
+        "Escolha um sistema. Depois levante a tampa de segurança do START e aperte de novo: o console leva você do mundo deles até o seu próprio telhado, etapa por etapa. Toque na tela durante a viagem para pular uma etapa."
+      ],
+      [
+        "AS SETAS",
+        "A linha verde do monitor lista os contatos possíveis. Percorra-os com as setas, arraste a linha ou toque em um nome para escolhê-lo."
+      ],
+      [
+        "A TERRA",
+        "Aperte a Terra com dois dedos, ou toque duas vezes, para trazer o mundo para a frente: os antigos lugares alinhados com o céu, o Triângulo e o lugar onde você está."
+      ],
+      [
+        "A TECLA LOG",
+        "O console sorteou um indicativo para você. Aperte LOG para ver suas viagens, sortear um nome novo ou digitar o seu."
+      ],
+      [
+        "A TECLA GPS",
+        "Toque no GPS para definir o local de pouso. O mapa carrega imagens da região. A previsão do tempo usa a sua localização aproximada."
+      ],
+      [
+        "A ENGRENAGEM",
+        "Tudo mora aqui: os interruptores das histórias, a viagem, a ponte de Rosen, o clarão, o som. Cada mudança é salva neste aparelho."
+      ],
+      [
+        "A TECLA DA LUA",
+        "Aperte a lua e a tela inteira fica vermelho-escura, para que seus olhos noturnos sobrevivam ao celular. Aperte de novo para voltar à cor. O mesmo interruptor fica em TELA, nos ajustes."
+      ],
+      [
+        "A TECLA COMPARTILHAR",
+        "Aperte COMPARTILHAR para criar um cartão do céu desta noite, ou do sistema que você escolheu, com o link para este console. Mande para quem deveria estar lá fora com você."
+      ],
+      [
+        "A TECLA DAS PESSOAS",
+        "Aperte as pessoas para abrir uma sala. Um celular lidera, os outros entram com quatro letras, e o START do anfitrião faz todos os celulares voarem juntos. Só o tempo e os ajustes viajam. Nunca onde você está."
+      ],
+      [
+        "Guia de campo",
+        "Toque no botão de informações para ler o protocolo de contato e consultar as fontes do mapa estelar."
+      ],
+      [
+        "Tela cheia",
+        "Toque na moldura no canto para ampliar a tela. Toque de novo para voltar ao navegador."
+      ],
+      [
+        "Som",
+        "Toque no alto-falante para silenciar tudo, inclusive a minha voz. Toque de novo para ouvir o som."
+      ],
+      [
+        "Idioma",
+        "Toque na letra que muda para escolher o idioma. Você também pode mudar o idioma aqui no guia."
+      ],
+      [
+        "Ideias",
+        "Toque na mão para escrever uma ideia. Salve o rascunho neste dispositivo para voltar a ele depois."
+      ],
+      [
+        "O céu desta noite",
+        "Toque na nuvem e deslize pelas horas. Escolha um destino ou abra Estrelas em estudo para seguir a trajetória de uma estrela."
+      ],
+      [
+        "Visão remota",
+        "Toque no olho para praticar às cegas. Descreva e desenhe o lugar oculto. Depois, revele o lugar e compare."
+      ],
+      [
+        "Após o pouso",
+        "Use Tom para ligar ou desligar o som, Enviar para repetir a mensagem em morse e Redirecionar para mover o sinal no mapa."
+      ],
+      [
+        "Sua observação",
+        "Se vir algo, toque em Marcar. Cartão compartilha uma imagem da viagem. Repetir leva você de volta ao mapa estelar."
+      ],
+      [
+        "Projeção astral",
+        "Toque no planeta com anéis. Escolha um destino e inicie o ciclo para explorá-lo na imaginação."
+      ]
+    ]
+  },
+  "fr": {
+    "btn": {
+      "back": "RETOUR",
+      "next": "SUIVANT",
+      "skip": "PASSER",
+      "done": "TERMINÉ",
+      "listen": "Réécouter",
+      "note": "Voix des systèmes et des portraits. Oncle Fu lit le guide. Aucune coupe les deux voix."
+    },
+    "guide": [
+      [
+        "LE BOUTON START",
+        "Choisissez un système. Puis relevez le capot de sécurité de START et appuyez à nouveau : la console vous emmène de leur monde jusqu'à votre propre toit, étape par étape. Touchez l'écran pendant le voyage pour sauter une étape."
+      ],
+      [
+        "LES FLÈCHES",
+        "La ligne verte de l'écran liste les contacts possibles. Parcourez-les avec les flèches, faites glisser la ligne, ou touchez un nom pour le choisir."
+      ],
+      [
+        "LA TERRE",
+        "Pincez la Terre, ou touchez-la deux fois, pour amener le monde devant vous : les anciens lieux alignés sur le ciel, le Triangle, et l'endroit où vous êtes."
+      ],
+      [
+        "LA TOUCHE LOG",
+        "La console vous a tiré un indicatif. Appuyez sur LOG pour voir vos voyages, tirer un nouveau nom, ou taper le vôtre."
+      ],
+      [
+        "LA TOUCHE GPS",
+        "Touchez le GPS pour fixer votre point d’arrivée. La carte charge des images de cette zone. La météo utilise votre position approximative."
+      ],
+      [
+        "LA ROUE DENTÉE",
+        "Tout vit ici : les interrupteurs des récits, le voyage, le pont de Rosen, l'éclair, le son. Chaque changement est enregistré sur cet appareil."
+      ],
+      [
+        "LA TOUCHE LUNE",
+        "Appuyez sur la lune et tout l'écran passe au rouge profond, pour que vos yeux de nuit survivent au téléphone. Appuyez encore pour la couleur. Le même interrupteur se trouve sous ÉCRAN dans les réglages."
+      ],
+      [
+        "LA TOUCHE PARTAGER",
+        "Appuyez sur PARTAGER pour une carte du ciel de ce soir, ou du système choisi, avec le lien vers cette console. Envoyez-la à qui devrait être dehors avec vous."
+      ],
+      [
+        "LA TOUCHE PERSONNES",
+        "Appuyez sur les personnes pour ouvrir une salle. Un téléphone mène, les autres rejoignent avec quatre lettres, et le START de l'hôte fait voler tous les téléphones ensemble. Seuls le temps et les réglages voyagent. Jamais l'endroit où vous êtes."
+      ],
+      [
+        "Guide de terrain",
+        "Touchez le bouton d’information pour lire le protocole de contact et consulter les sources de la carte du ciel."
+      ],
+      [
+        "Plein écran",
+        "Touchez le cadre dans le coin pour passer en plein écran. Touchez-le de nouveau pour revenir au navigateur."
+      ],
+      [
+        "Son",
+        "Touchez le haut-parleur pour couper le son, y compris ma voix. Touchez-le à nouveau pour rétablir le son."
+      ],
+      [
+        "Langue",
+        "Touchez la lettre qui change pour choisir votre langue. Vous pouvez aussi la changer dans ce guide."
+      ],
+      [
+        "Idées",
+        "Touchez la main pour écrire une idée. Enregistrez votre brouillon sur cet appareil pour le reprendre plus tard."
+      ],
+      [
+        "Le ciel de ce soir",
+        "Touchez le nuage et faites défiler les heures. Choisissez une destination ou ouvrez Étoiles étudiées pour suivre la trajectoire d’une étoile."
+      ],
+      [
+        "Vision à distance",
+        "Touchez l’œil pour un exercice à l’aveugle. Décrivez et dessinez le lieu caché, puis dévoilez-le et comparez."
+      ],
+      [
+        "À l’arrivée",
+        "La touche Ton active le son. Envoyer répète votre message en morse. Recibler déplace la balise sur la carte."
+      ],
+      [
+        "Votre observation",
+        "Si vous voyez quelque chose, touchez Marquer. Carte partage une image du voyage. Rejouer vous ramène à la carte du ciel."
+      ],
+      [
+        "Projection astrale",
+        "Touchez la planète aux anneaux. Choisissez une destination et lancez la boucle pour l’explorer en imagination."
+      ]
+    ]
+  },
+  "de": {
+    "btn": {
+      "back": "ZURÜCK",
+      "next": "WEITER",
+      "skip": "ÜBERSPRINGEN",
+      "done": "FERTIG",
+      "listen": "Erneut anhören",
+      "note": "Stimme für Sternsysteme und Porträts. Onkel Fu liest die Anleitung. „Keine“ schaltet beide aus."
+    },
+    "guide": [
+      [
+        "DIE START-TASTE",
+        "Wähle ein System. Dann klappe die Sicherheitskappe über START hoch und drücke noch einmal: Die Konsole trägt dich von ihrer Welt bis auf dein eigenes Dach, Stufe für Stufe. Tippe während der Reise auf den Bildschirm, um eine Stufe zu überspringen."
+      ],
+      [
+        "DIE PFEILE",
+        "Die grüne Zeile im Monitor zeigt die möglichen Kontakte. Gehe sie mit den Pfeilen durch, ziehe die Zeile, oder tippe auf einen Namen, um ihn zu wählen."
+      ],
+      [
+        "DIE ERDE",
+        "Zieh die Erde mit zwei Fingern heran, oder tippe sie doppelt an, um die Welt nach vorn zu holen: die alten, am Himmel ausgerichteten Orte, das Dreieck, und den Ort, an dem du stehst."
+      ],
+      [
+        "DIE LOG-TASTE",
+        "Die Konsole hat dir ein Rufzeichen gewürfelt. Drücke LOG, um deine Reisen zu sehen, einen neuen Namen zu würfeln oder deinen eigenen einzutippen."
+      ],
+      [
+        "DIE GPS-TASTE",
+        "Tippe auf GPS, um den Landeplatz festzulegen. Die Karte lädt Bilder der Umgebung. Die Wettervorhersage verwendet deinen ungefähren Standort."
+      ],
+      [
+        "DAS ZAHNRAD",
+        "Hier lebt alles: die Schalter für die Erzählungen, die Reise, die Rosen-Brücke, der Blitz, der Ton. Jede Änderung wird auf diesem Gerät gespeichert."
+      ],
+      [
+        "DIE MOND-TASTE",
+        "Drücke den Mond, und der ganze Bildschirm wird tiefrot, damit deine Nachtaugen das Handy überstehen. Drücke noch einmal für Farbe. Derselbe Schalter steht unter BILDSCHIRM in den Einstellungen."
+      ],
+      [
+        "DIE TEILEN-TASTE",
+        "Drücke TEILEN für eine Karte des heutigen Himmels oder des gewählten Systems, mit dem Link zu dieser Konsole darauf. Schick sie dem, der mit dir draußen sein sollte."
+      ],
+      [
+        "DIE PERSONEN-TASTE",
+        "Drücke die Personen, um einen Raum zu öffnen. Ein Handy führt, die anderen treten mit vier Buchstaben bei, und der START des Gastgebers lässt alle Handys zusammen fliegen. Nur Zeit und Einstellungen reisen. Nie, wo du bist."
+      ],
+      [
+        "Feldhandbuch",
+        "Tippe auf die Info-Taste. Dort findest du die Anleitung zur Kontaktaufnahme und die Quellen der Sternkarte."
+      ],
+      [
+        "Vollbild",
+        "Tippe auf den Rahmen in der Ecke für das Vollbild. Tippe noch einmal, um zum Browser zurückzukehren."
+      ],
+      [
+        "Ton",
+        "Tippe auf den Lautsprecher, um alles stummzuschalten, auch meine Stimme. Ein weiterer Tipp schaltet den Ton wieder ein."
+      ],
+      [
+        "Sprache",
+        "Tippe auf das wechselnde Schriftzeichen, um deine Sprache zu wählen. Das geht auch hier in der Anleitung."
+      ],
+      [
+        "Ideen",
+        "Tippe auf die Hand und schreibe deine Idee auf. Speichere den Entwurf auf diesem Gerät für später."
+      ],
+      [
+        "Der heutige Nachthimmel",
+        "Tippe auf die Wolke und verschiebe die Uhrzeit. Wähle ein Ziel oder öffne die Forschungsziele, um eine Sternbahn zu verfolgen."
+      ],
+      [
+        "Fernwahrnehmung",
+        "Tippe auf das Auge. Beschreibe und zeichne den verborgenen Ort. Decke ihn danach auf und vergleiche."
+      ],
+      [
+        "Nach der Landung",
+        "Ton schaltet das Signal ein und aus. Senden wiederholt deine Morsezeichen. Mit Ziel ändern verschiebst du das Signal auf der Karte."
+      ],
+      [
+        "Deine Sichtung",
+        "Tippe auf Markieren, wenn du etwas siehst. Mit Karte teilst du ein Bild deiner Reise. Wiederholen bringt dich zurück zur Sternkarte."
+      ],
+      [
+        "Astralreise",
+        "Tippe auf den Ringplaneten. Wähle ein Ziel und starte die Schleife, um es in deiner Vorstellung zu erkunden."
+      ]
+    ]
+  },
+  "ru": {
+    "btn": {
+      "back": "НАЗАД",
+      "next": "ДАЛЕЕ",
+      "skip": "ПРОПУСТИТЬ",
+      "done": "ГОТОВО",
+      "listen": "Прослушать снова",
+      "note": "Голос для систем и портретов. Гид всегда говорит голосом дядюшки Фу. Выберите «Нет», чтобы отключить оба голоса."
+    },
+    "guide": [
+      [
+        "КНОПКА START",
+        "Выберите систему. Затем откиньте защитную крышку на START и нажмите ещё раз: консоль проведёт вас от их мира до вашей собственной крыши, этап за этапом. Коснитесь экрана во время полёта, чтобы пропустить этап."
+      ],
+      [
+        "СТРЕЛКИ",
+        "Зелёная строка на мониторе показывает возможные контакты. Листайте их стрелками, тяните строку или коснитесь имени, чтобы выбрать его."
+      ],
+      [
+        "ЗЕМЛЯ",
+        "Сведите пальцы на Земле или коснитесь её дважды, чтобы вывести мир вперёд: древние места, выровненные по небу, Треугольник и место, где вы стоите."
+      ],
+      [
+        "КЛАВИША LOG",
+        "Консоль выдала вам позывной. Нажмите LOG, чтобы увидеть свои полёты, получить новое имя или ввести своё."
+      ],
+      [
+        "КЛАВИША GPS",
+        "Нажмите кнопку геолокации и задайте место посадки. Карта загрузит снимки района. Для прогноза погоды используется примерное местоположение."
+      ],
+      [
+        "ШЕСТЕРЁНКА",
+        "Здесь живёт всё: переключатели преданий, путешествие, мост Розена, вспышка, звук. Каждое изменение сохраняется на этом устройстве."
+      ],
+      [
+        "КЛАВИША ЛУНЫ",
+        "Нажмите луну, и весь экран станет тёмно-красным, чтобы ваши ночные глаза пережили телефон. Нажмите ещё раз, чтобы вернуть цвет. Тот же переключатель есть в разделе ЭКРАН в настройках."
+      ],
+      [
+        "КЛАВИША ПОДЕЛИТЬСЯ",
+        "Нажмите ПОДЕЛИТЬСЯ, чтобы сделать карточку сегодняшнего неба или выбранной системы со ссылкой на эту консоль. Отправьте её тому, кто должен быть там вместе с вами."
+      ],
+      [
+        "КЛАВИША ЛЮДЕЙ",
+        "Нажмите людей, чтобы открыть комнату. Один телефон ведёт, остальные входят по четырём буквам, и START ведущего запускает все телефоны вместе. Передаются только время и настройки. Где вы находитесь, не передаётся никогда."
+      ],
+      [
+        "Полевое руководство",
+        "Нажмите кнопку информации, чтобы прочитать инструкцию по установлению контакта и узнать источники звёздной карты."
+      ],
+      [
+        "Полный экран",
+        "Нажмите на рамку в углу, чтобы развернуть экран. Нажмите ещё раз, чтобы вернуться в браузер."
+      ],
+      [
+        "Звук",
+        "Нажмите на динамик, чтобы выключить все звуки, включая мой голос. Нажмите ещё раз, чтобы вернуть звук."
+      ],
+      [
+        "Язык",
+        "Нажмите на меняющуюся букву, чтобы выбрать язык. Это можно сделать и здесь, в руководстве."
+      ],
+      [
+        "Идеи",
+        "Нажмите на ладонь и запишите свою идею. Сохраните черновик на этом устройстве, чтобы вернуться к нему позже."
+      ],
+      [
+        "Ночное небо",
+        "Нажмите на облако и передвиньте ползунок времени. Выберите цель или откройте раздел исследуемых звёзд, чтобы проследить путь звезды."
+      ],
+      [
+        "Дальновидение",
+        "Нажмите на глаз. Опишите и зарисуйте скрытое место, затем откройте его и сравните с рисунком."
+      ],
+      [
+        "После посадки",
+        "Кнопка тона включает звук. Кнопка отправки повторяет сообщение азбукой Морзе. Смена цели переносит маяк на карте."
+      ],
+      [
+        "Ваше наблюдение",
+        "Если что-то увидите, нажмите отметку. Карточка позволяет поделиться снимком путешествия. Повтор вернёт вас к звёздной карте."
+      ],
+      [
+        "Астральное путешествие",
+        "Нажмите на планету с кольцами. Выберите цель и запустите цикл, чтобы отправиться туда в своём воображении."
+      ]
+    ]
+  },
+  "zh": {
+    "btn": {
+      "back": "上一步",
+      "next": "下一步",
+      "skip": "跳过",
+      "done": "完成",
+      "listen": "重新播放",
+      "note": "选择星系和肖像的讲解声音。指南始终由福叔朗读。选择“无”可关闭两者。"
+    },
+    "guide": [
+      [
+        "启动按钮",
+        "选一个星系。然后掀开START上的安全盖，再按一次：控制台会带你从他们的世界一路回到你自己的屋顶，一站一站地走。旅程中点一下屏幕，就可以跳过一站。"
+      ],
+      [
+        "箭头键",
+        "显示器里的绿色一行列出了可能的联系对象。用箭头逐个浏览，拖动这一行，或者点一个名字来选择它。"
+      ],
+      [
+        "地球",
+        "在地球上双指捏合，或者双击它，把世界拉到眼前：古老的对齐星空的遗址、三角区，还有你所在的地方。"
+      ],
+      [
+        "LOG键",
+        "控制台已经为你随机生成了一个呼号。按LOG可以查看你的旅程、重新生成名字，或者输入你自己的名字。"
+      ],
+      [
+        "GPS键",
+        "点击定位按钮，设置着陆地点。地图会加载附近的图像。今夜星空会根据大致位置查询天气。"
+      ],
+      [
+        "齿轮",
+        "所有东西都在这里：传说的开关、旅程、罗森桥、闪光、声音。每一项改动都保存在这台设备上。"
+      ],
+      [
+        "月亮键",
+        "按下月亮，整个屏幕会变成深红色，让你的夜视眼睛不被手机晃到。再按一次恢复彩色。同一个开关也在设置里的屏幕一栏。"
+      ],
+      [
+        "分享键",
+        "按下分享，生成一张今晚星空或你所选星系的卡片，上面带有这个控制台的链接。把它发给应该和你一起在外面的人。"
+      ],
+      [
+        "人物键",
+        "按下人物，开一个房间。一部手机带领，其他人输入四个字母加入，主持人的START会让所有手机一起飞行。只传送时间和设置，绝不传你的位置。"
+      ],
+      [
+        "实地指南",
+        "点击信息按钮，阅读接触步骤，查看星图的资料来源。"
+      ],
+      [
+        "全屏",
+        "点击角落的方框进入全屏。再点一次，就能回到浏览器。"
+      ],
+      [
+        "声音",
+        "点击扬声器，关闭所有声音，包括我的声音。再点一次就能恢复。"
+      ],
+      [
+        "语言",
+        "点击不断变化的文字选择语言。你也可以在这份指南里切换语言。"
+      ],
+      [
+        "想法",
+        "点击举起的手，写下你的想法。把草稿保存在这台设备上，以后再来看。"
+      ],
+      [
+        "今夜星空",
+        "点击云朵，滑动时间轴。选择目的地，或打开研究中的恒星，追踪星星的轨迹。"
+      ],
+      [
+        "遥视练习",
+        "点击眼睛，开始盲测。先描述并画出隐藏的地点，再揭晓答案，对照你的画。"
+      ],
+      [
+        "着陆之后",
+        "音调键可以开关声音。发送键可以重复摩尔斯电码。重新定位键可以在地图上移动信标。"
+      ],
+      [
+        "目击记录",
+        "看到什么时，请按标记键。用卡片分享旅程的图片，按重播键返回星图。"
+      ],
+      [
+        "星体投射",
+        "点按带光环的行星，选择目的地，开始循环，在想象中探索那里。"
+      ]
+    ]
+  },
+  "ja": {
+    "btn": {
+      "back": "戻る",
+      "next": "次へ",
+      "skip": "スキップ",
+      "done": "完了",
+      "listen": "もう一度聞く",
+      "note": "星系と肖像の音声を選びます。ガイドの声は常にフーおじさんです。「なし」で両方の音声をオフにします。"
+    },
+    "guide": [
+      [
+        "スタートボタン",
+        "星系を選んでください。次にSTARTの安全カバーをはね上げて、もう一度押します。コンソールが彼らの世界からあなたの家の屋根まで、段階ごとに連れていきます。旅の途中で画面をタップすると、その段階を飛ばせます。"
+      ],
+      [
+        "矢印キー",
+        "モニターの緑の行に、交信できる相手が並んでいます。矢印で順に送るか、行をドラッグするか、名前をタップして選んでください。"
+      ],
+      [
+        "地球",
+        "地球をピンチするか、ダブルタップすると、世界が手前に出てきます。空に合わせて建てられた古い場所、トライアングル、そしてあなたのいる場所です。"
+      ],
+      [
+        "LOGキー",
+        "コンソールがあなたのコールサインを決めました。LOGを押すと、これまでの旅を見たり、新しい名前を引いたり、自分の名前を入力したりできます。"
+      ],
+      [
+        "GPSキー",
+        "位置情報のボタンで着陸地点を決めます。地図はその周辺の画像を読み込み、今夜の空ではおおよその位置で天気を調べます。"
+      ],
+      [
+        "歯車",
+        "すべてはここにあります。伝承のスイッチ、旅、ローゼンの橋、閃光、音。変更はすべてこの端末に保存されます。"
+      ],
+      [
+        "月のキー",
+        "月を押すと画面全体が深い赤になり、暗闇に慣れた目がスマホの光で戻らずにすみます。もう一度押すと色に戻ります。同じスイッチは設定の画面の項目にもあります。"
+      ],
+      [
+        "共有キー",
+        "共有を押すと、今夜の空か選んだ星系のカードができ、このコンソールへのリンクが入ります。一緒に外にいるべき人に送ってください。"
+      ],
+      [
+        "人のキー",
+        "人を押すと部屋を開けます。一台が先導し、他は四文字で参加し、ホストのSTARTで全員のスマホが一緒に飛びます。送られるのは時刻と設定だけ。あなたの居場所は決して送りません。"
+      ],
+      [
+        "フィールドガイド",
+        "情報ボタンを押すと、交信の手順や星図の資料を読むことができます。"
+      ],
+      [
+        "全画面表示",
+        "隅の枠を押すと全画面になります。もう一度押すと元の画面に戻ります。"
+      ],
+      [
+        "音声",
+        "スピーカーを押すと、私の声も含めてすべての音が消えます。もう一度押すと音が戻ります。"
+      ],
+      [
+        "言語",
+        "文字が切り替わるボタンで言語を選べます。このガイドの中でも言語を変更できます。"
+      ],
+      [
+        "アイデア",
+        "手のマークを押して、思いついたことを書いてみましょう。下書きはこの端末に保存できます。"
+      ],
+      [
+        "今夜の空",
+        "雲のマークを押し、時間を動かして行き先を選びましょう。研究対象の星を開くと、星の軌跡をたどれます。"
+      ],
+      [
+        "遠隔透視",
+        "目のマークで練習を始めます。隠された場所の印象を言葉と絵で記録してから、答えと比べましょう。"
+      ],
+      [
+        "着陸後の操作",
+        "トーンで音を切り替え、送信でモールス信号を繰り返します。再設定で地図上の位置を変更できます。"
+      ],
+      [
+        "目撃の記録",
+        "何か見えたらマークを押しましょう。カードで旅の画像を共有し、リプレイで星図に戻れます。"
+      ],
+      [
+        "アストラル投射",
+        "輪のある惑星をタップし、目的地を選んでループを始めましょう。想像の中で旅を楽しめます。"
+      ]
+    ]
+  },
+  "hi": {
+    "btn": {
+      "back": "पीछे",
+      "next": "आगे",
+      "skip": "छोड़ें",
+      "done": "हो गया",
+      "listen": "फिर से सुनें",
+      "note": "तारामंडलों और चित्रों की आवाज़ चुनें। गाइड अंकल फ़ू पढ़ते हैं। कोई आवाज़ नहीं चुनने पर दोनों बंद हो जाते हैं।"
+    },
+    "guide": [
+      [
+        "START बटन",
+        "कोई सिस्टम चुनें। फिर START का सुरक्षा ढक्कन ऊपर उठाएँ और उसे फिर दबाएँ: कंसोल आपको उनकी दुनिया से आपकी अपनी छत तक, एक-एक चरण में ले जाता है। सफ़र के दौरान स्क्रीन को छूकर कोई चरण छोड़ सकते हैं।"
+      ],
+      [
+        "तीर",
+        "मॉनिटर की हरी पंक्ति में संभावित संपर्क दिखते हैं। तीरों से उन्हें एक-एक करके देखें, पंक्ति को खींचें, या किसी नाम को छूकर उसे चुनें।"
+      ],
+      [
+        "पृथ्वी",
+        "पृथ्वी को दो उँगलियों से दबाएँ, या उस पर दो बार टैप करें, तो दुनिया सामने आ जाएगी: आकाश से मिलाकर बनाए गए पुराने स्थान, त्रिभुज, और वह जगह जहाँ आप खड़े हैं।"
+      ],
+      [
+        "LOG कुंजी",
+        "कंसोल ने आपके लिए एक कॉल साइन निकाला है। LOG दबाकर अपनी यात्राएँ देखें, नया नाम निकालें, या अपना नाम लिखें।"
+      ],
+      [
+        "GPS कुंजी",
+        "अपनी जगह तय करने के लिए जी पी एस दबाएँ। नक्शा उस इलाके की तस्वीरें दिखाता है। मौसम के लिए अनुमानित स्थान का उपयोग होता है।"
+      ],
+      [
+        "गियर",
+        "सब कुछ यहीं है: कथाओं के स्विच, यात्रा, रोज़ेन सेतु, चमक, ध्वनि। हर बदलाव इसी डिवाइस पर सहेजा जाता है।"
+      ],
+      [
+        "चाँद की कुंजी",
+        "चाँद दबाएँ और पूरी स्क्रीन गहरी लाल हो जाती है, ताकि आपकी रात की आँखें फ़ोन से बची रहें। रंग वापस लाने के लिए फिर दबाएँ। यही स्विच सेटिंग्स में स्क्रीन के नीचे भी है।"
+      ],
+      [
+        "साझा कुंजी",
+        "साझा दबाएँ तो आज रात के आकाश या चुने हुए तारामंडल का एक कार्ड बनता है, जिस पर इस कंसोल का लिंक होता है। इसे उसे भेजें जिसे आपके साथ बाहर होना चाहिए।"
+      ],
+      [
+        "लोगों की कुंजी",
+        "लोगों को दबाकर एक कमरा खोलें। एक फ़ोन आगे चलता है, बाकी चार अक्षरों से जुड़ते हैं, और होस्ट का START सारे फ़ोन एक साथ उड़ाता है। सिर्फ समय और सेटिंग्स जाती हैं। आप कहाँ हैं, यह कभी नहीं।"
+      ],
+      [
+        "मार्गदर्शिका",
+        "संपर्क की प्रक्रिया और आकाश के नक्शे के स्रोत पढ़ने के लिए जानकारी का बटन दबाएँ।"
+      ],
+      [
+        "पूरी स्क्रीन",
+        "पूरी स्क्रीन के लिए कोने में बने चौखटे को दबाएँ। ब्राउज़र पर लौटने के लिए फिर से दबाएँ।"
+      ],
+      [
+        "आवाज़",
+        "स्पीकर दबाने से मेरी आवाज़ समेत सभी ध्वनियाँ बंद हो जाती हैं। आवाज़ वापस लाने के लिए फिर दबाएँ।"
+      ],
+      [
+        "भाषा",
+        "अपनी भाषा चुनने के लिए बदलते अक्षर को दबाएँ। आप इसी मार्गदर्शिका में भी भाषा बदल सकते हैं।"
+      ],
+      [
+        "सुझाव",
+        "हाथ का निशान दबाकर अपना सुझाव लिखें। मसौदा इसी डिवाइस पर सहेजें और बाद में फिर खोलें।"
+      ],
+      [
+        "आज रात का आकाश",
+        "बादल दबाएँ और समय बदलें। अपना गंतव्य चुनें या किसी तारे का पथ देखने के लिए अध्ययन के तारे खोलें।"
+      ],
+      [
+        "दूरदर्शन का अभ्यास",
+        "आँख का निशान दबाएँ। छिपी हुई जगह का वर्णन करें और चित्र बनाएँ। फिर उत्तर खोलकर तुलना करें।"
+      ],
+      [
+        "उतरने के बाद",
+        "टोन से ध्वनि चालू या बंद करें। भेजें से मोर्स संदेश दोहराएँ। लक्ष्य बदलकर नक्शे पर संकेत की जगह बदलें।"
+      ],
+      [
+        "आपका अवलोकन",
+        "कुछ दिखे तो निशान लगाएँ। कार्ड से यात्रा की तस्वीर साझा करें। दोबारा चलाएँ से तारों के नक्शे पर लौटें।"
+      ],
+      [
+        "सूक्ष्म यात्रा",
+        "छल्लों वाले ग्रह को छुएँ। अपनी मंज़िल चुनें और लूप शुरू करें। कल्पना में उस जगह की सैर करें।"
+      ]
+    ]
+  },
+  "ar": {
+    "btn": {
+      "back": "رجوع",
+      "next": "التالي",
+      "skip": "تخطٍّ",
+      "done": "تم",
+      "listen": "إعادة الاستماع",
+      "note": "اختر صوت الأنظمة والصور. يقرأ العم فو الدليل دائماً. اختر «بلا صوت» لإيقاف الصوتين."
+    },
+    "guide": [
+      [
+        "زر START",
+        "اختر نظامًا نجميًا. ثم ارفع غطاء الأمان عن START واضغطه مرة أخرى: تأخذك لوحة التحكم من عالمهم إلى سطح بيتك، مرحلةً بعد مرحلة. المس الشاشة أثناء الرحلة لتخطي مرحلة."
+      ],
+      [
+        "الأسهم",
+        "يعرض السطر الأخضر في الشاشة جهات الاتصال الممكنة. تنقّل بينها بالأسهم، أو اسحب السطر، أو المس اسمًا لاختياره."
+      ],
+      [
+        "الأرض",
+        "اقرص الأرض بإصبعين، أو المسها مرتين، لتُحضر العالم إلى الأمام: الأماكن القديمة المُحاذية للسماء، والمثلث، والمكان الذي تقف فيه."
+      ],
+      [
+        "مفتاح LOG",
+        "اختارت لك لوحة التحكم إشارة نداء. اضغط LOG لترى رحلاتك، أو تختار اسمًا جديدًا، أو تكتب اسمك."
+      ],
+      [
+        "مفتاح GPS",
+        "اضغط على زر تحديد الموقع لاختيار مكان الهبوط. تُحمّل الخريطة صور المنطقة، وتستخدم توقعات الطقس موقعك التقريبي."
+      ],
+      [
+        "الترس",
+        "كل شيء يعيش هنا: مفاتيح الروايات، والرحلة، وجسر روزن، والوميض، والصوت. كل تغيير يُحفظ على هذا الجهاز."
+      ],
+      [
+        "مفتاح القمر",
+        "اضغط القمر فتتحول الشاشة كلها إلى أحمر عميق، لتبقى عيناك المعتادتان على الظلام سليمتين من ضوء الهاتف. اضغط مرة أخرى لعودة الألوان. المفتاح نفسه موجود تحت الشاشة في الإعدادات."
+      ],
+      [
+        "مفتاح المشاركة",
+        "اضغط مشاركة لتصنع بطاقة لسماء الليلة، أو للنظام الذي اخترته، وعليها رابط هذه اللوحة. أرسلها لمن ينبغي أن يكون في الخارج معك."
+      ],
+      [
+        "مفتاح الأشخاص",
+        "اضغط الأشخاص لفتح غرفة. هاتف واحد يقود، والبقية ينضمون بأربعة حروف، وضغطة START من المضيف تُطير كل الهواتف معًا. لا يُرسل إلا التوقيت والإعدادات. وأبدًا لا يُرسل مكانك."
+      ],
+      [
+        "الدليل الميداني",
+        "اضغط على زر المعلومات لقراءة خطوات التواصل ومراجعة مصادر خريطة النجوم."
+      ],
+      [
+        "ملء الشاشة",
+        "اضغط على الإطار في الزاوية لملء الشاشة. اضغط مرة أخرى للعودة إلى المتصفح."
+      ],
+      [
+        "الصوت",
+        "اضغط على مكبر الصوت لكتم كل الأصوات، بما فيها صوتي. اضغط مرة أخرى لاستعادة الصوت."
+      ],
+      [
+        "اللغة",
+        "اضغط على الحرف المتغير لاختيار لغتك. يمكنك تغيير اللغة من داخل هذا الدليل أيضاً."
+      ],
+      [
+        "الأفكار",
+        "اضغط على رمز اليد واكتب فكرتك. احفظ المسودة على هذا الجهاز لتعود إليها لاحقاً."
+      ],
+      [
+        "سماء الليلة",
+        "اضغط على السحابة وحرك شريط الوقت. اختر وجهتك أو افتح قسم النجوم قيد الدراسة لتتبع مسار نجم."
+      ],
+      [
+        "الرؤية عن بعد",
+        "اضغط على العين لبدء التدريب. صف المكان المخفي وارسمه، ثم اكشفه وقارن النتيجة."
+      ],
+      [
+        "بعد الهبوط",
+        "زر النغمة يشغل الصوت ويوقفه. زر الإرسال يكرر رسالة مورس. غيّر الهدف لنقل المنارة على الخريطة."
+      ],
+      [
+        "تسجيل المشاهدة",
+        "إذا رأيت شيئاً فاضغط على زر العلامة. شارك صورة رحلتك بالبطاقة. زر الإعادة يعيدك إلى خريطة النجوم."
+      ],
+      [
+        "الإسقاط النجمي",
+        "اضغط على الكوكب ذي الحلقات. اختر وجهة وابدأ العرض المتكرر لاستكشافها في خيالك."
+      ]
+    ]
+  }
+};
+const GUIDE_BTN = { next: "NEXT", skip: "SKIP", done: "DONE", back: "BACK", listen: "Replay narration", note: "Voice for systems and portraits. Uncle Fu reads the guide. None silences both." };
 const VOICE_LANGS = new Set(["de", "es", "fr", "ja", "pt", "ru", "zh"]);   // the languages with their own clips; the rest hear the English voice
 let guideAt = -1, guideAutoT = 0, guideHold = false;             // hold: he stepped back to read, so the tour stops moving on its own until he taps NEXT
 function guideRect(step) {
   if (step.earth) { const G = earthGeom(), r = G.R * earthZoom; return { x: G.cx - r, y: G.cy - r, w: r * 2, h: r * 2 }; }
-  const ids = Array.isArray(step.el) ? step.el : [step.el];
+  const ids = step.preview ? ["guideDemo"] : Array.isArray(step.el) ? step.el : [step.el];
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const id of ids) { const el = $(id); if (!el) continue; const r = el.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
   return { x: x0 - 7, y: y0 - 7, w: x1 - x0 + 14, h: y1 - y0 + 14 };
@@ -4597,9 +5435,15 @@ function guideShow(i) {
   guideAt = i;
   if (st.el === "bEngage") { clearTimeout(coverTimer); if (!coverOpen) { coverOpen = true; $("bEngage").classList.add("open"); sfx("cover"); } }   // the cover comes up while the voice explains it, and stays up for the step
   else if (coverOpen) { clearTimeout(coverTimer); coverClose(); sfx("cover"); }                                                                 // past that step: the cover goes back down, nothing is left armed
-  const r = guideRect(st), sp = $("guideSpot"), card = $("guideCard");
-  sp.style.left = r.x + "px"; sp.style.top = r.y + "px"; sp.style.width = r.w + "px"; sp.style.height = r.h + "px";
-  sp.style.borderRadius = st.earth ? "50%" : "12px";
+  const demo = $("guideDemo");
+  demo.hidden = !st.preview;
+  demo.replaceChildren();
+  for (const id of st.preview || []) {
+    const key = document.createElement("span");
+    key.textContent = $(id).textContent;
+    key.className = $(id).className.replace(/\b(hide|on)\b/g, "");
+    demo.appendChild(key);
+  }
   $("guideStep").textContent = (i + 1) + " / " + GUIDE.length;
   const G = GUIDE_L10N[uiLang], B = G ? G.btn : GUIDE_BTN;
   $("guideHd").textContent = G ? G.guide[i][0] : st.hd; $("guideTx").textContent = G ? G.guide[i][1] : st.tx;
@@ -4607,27 +5451,55 @@ function guideShow(i) {
   $("guideBack").textContent = B.back || "BACK"; $("guideBack").classList.toggle("hide", i === 0);   // past the first step there is a way back
   $("guideLang").textContent = (LANGS.find((l) => l[0] === uiLang) || LANGS[0])[1] + " \u25be";
   $("guideCard").dir = uiLang === "ar" ? "rtl" : "ltr";                                       // Arabic reads from the right
-  clearTimeout(guideAutoT);
-  voiceSay("guide-" + (i + 1), () => {                        // the voice reads the step; two seconds after it ends the guide moves on (if asked to)
-    if (S.guideAuto === false || guideHold || guideAt !== i) return;
-    guideAutoT = setTimeout(() => { if (guideAt === i && !$("guide").classList.contains("hide")) { sfx("key"); guideShow(i + 1); } }, 2000);
-  });
-  const H = window.innerHeight, ch = card.offsetHeight || 160, midY = r.y + r.h / 2;
-  const top = midY > H * 0.5 ? Math.max(12, r.y - ch - 16) : Math.min(H - ch - 12, r.y + r.h + 16);
-  card.style.top = top + "px";
+  $("guideListen").hidden = muted || !S.voice;
+  $("guideListen").title = B.listen;
+  $("guideListen").setAttribute("aria-label", B.listen);
+  $("guideCard").scrollTop = 0;
+  guideLayout();
+  guideRead();
 }
-function guideDue() { let seen = ""; try { seen = localStorage.getItem(GUIDE_KEY) || ""; } catch (e) {} return !(seen || S.noGuide); }
+function guideRead() {
+  clearTimeout(guideAutoT);
+  const i = guideAt;
+  if (i < 0) return;
+  voiceSay("guide-" + (i + 1), () => {
+    if (S.guideAuto === false || guideHold || guideAt !== i) return;
+    guideAutoT = setTimeout(() => {
+      if (guideAt === i && $("langPick").classList.contains("hide")) { sfx("key"); guideShow(i + 1); }
+    }, 2000);
+  });
+}
+function guideLayout() {
+  const st = GUIDE[guideAt];
+  if (!st) return;
+  const r = guideRect(st), sp = $("guideSpot"), card = $("guideCard");
+  sp.style.left = r.x + "px"; sp.style.top = r.y + "px"; sp.style.width = r.w + "px"; sp.style.height = r.h + "px";
+  sp.style.borderRadius = st.earth ? "50%" : "12px";
+  const H = window.innerHeight, W = window.innerWidth;
+  const above = r.y - 24, below = H - r.y - r.h - 24;
+  const beside = r.x > card.offsetWidth + 32 && Math.max(above, below) < 260;
+  card.style.left = (beside ? r.x / 2 : W / 2) + "px";
+  card.style.maxHeight = (beside ? H - 24 : Math.min(H - 24, Math.max(128, above, below))) + "px";
+  const ch = card.offsetHeight;
+  const top = beside ? (H - ch) / 2 : above > below ? r.y - ch - 12 : r.y + r.h + 12;
+  card.style.top = Math.max(12, Math.min(H - ch - 12, top)) + "px";
+}
+const guideLink = Number(new URLSearchParams(location.search).get("guide"));
+let guideRequest = Number.isInteger(guideLink) && guideLink > 0 && guideLink <= GUIDE.length ? guideLink : 0;
+function guideDue() { if (guideRequest) return true; let seen = ""; try { seen = localStorage.getItem(GUIDE_KEY) || ""; } catch (e) {} return !(seen || S.noGuide); }
 function guideStart(force) {
-  if (!force && (phase !== "chart" || intro)) return;         // the opening still running: it will ask again
-  let seen = ""; try { seen = localStorage.getItem(GUIDE_KEY) || ""; } catch (e) {}
-  if (schedAt && !force) { fsCallout(); return; }               // a scheduled session link: the tour waits for another visit
-  if ((seen || S.noGuide) && !force) { fsCallout(); return; }
+  if (guideAt >= 0 || intro || phase !== "chart" || (!force && rvGroup)) return;
+  if (!force && (schedAt || !guideDue())) { fsCallout(); return; }
+  if (!force && cardUp()) return;
+  const first = force ? 0 : Math.max(0, guideRequest - 1);
+  guideRequest = 0;
   fsCalloutOff(); fsShown = false;                            // the corner keys wait: they introduce themselves once the guide closes
   guideHold = false;
   $("settings").classList.add("hide");
   $("guide").classList.remove("hide");
   sfx("cover");                                                 // the card slides in with the same sound as the other cards
-  guideShow(0);
+  guideShow(first);
+  $("guideNext").focus({preventScroll:true});
 }
 function guideEnd() {
   if (!$("guide").classList.contains("hide")) sfx("cover");
@@ -4640,13 +5512,14 @@ function guideEnd() {
 $("guideNext").onclick = () => { sfx("key"); guideHold = false; guideShow(guideAt + 1); };
 $("guideBack").onclick = () => { if (guideAt <= 0) return; sfx("key"); guideHold = true; guideShow(guideAt - 1); };
 $("guideSkip").onclick = () => { sfx("key"); guideEnd(); };
-$("guideLang").onclick = () => { sfx("cover"); langBuild(); $("langPick").classList.remove("hide"); };   // the same picker as the language key: it sets the whole app, the voice too
+$("guideListen").onclick = guideRead;
+$("guideLang").onclick = () => { clearTimeout(guideAutoT); voiceStop(); sfx("cover"); langBuild(); $("langPick").classList.remove("hide"); };   // the same picker as the language key: it sets the whole app, the voice too
 $("bGuide").onclick = () => { sfx("key"); guideStart(true); };
-window.addEventListener("resize", () => { if (guideAt >= 0) guideShow(guideAt); });
+window.addEventListener("resize", guideLayout);
 function introAfter() {                                         // everything else preloads once the opening is done
   ambStart();
   if (!guideDue()) fsCallout();                                 // the keys introduce themselves now, or once the guide has closed
-  setTimeout(() => guideStart(false), 2200);                    // the first night: nine spotlights, once
+  setTimeout(() => guideStart(false), 2200);                    // the first night, once
   if (S.pursue) loadPursue(); if (S.uso) loadUso();
   try { NUKE_PHOTOS.forEach((p, i) => setTimeout(() => { const im = new Image(); im.src = p.src; }, i * 400)); } catch (e) {}
   try { if (S.cache !== "off" && !precached) precacheTiles(); } catch (e) {}
@@ -5750,6 +6623,7 @@ function loop(ts) {
   const seg = (ms) => Math.min(1, Math.max(0, (ts - t0) / (reduced ? Math.min(ms, 900) : ms * S.spaceMul)));
   const segF = () => Math.min(1, Math.max(0, (ts - t0) / (reduced ? 900 : S.flyby * 1000)));   // his flyby slider, in seconds
   if (DEEP_PHASES[phase]) { paintSkyPhoto(t * 6, 0.85); paintDeepSky(t * 6, 1.25); }           // the real deep sky, faint, drifting behind the flybys
+  if (phase === "chart" && window.astral?.viewing) { raf = requestAnimationFrame(loop); return; }
   if (phase === "chart") drawChart(t);
   else if (phase === "origin") {
     const mode = modeOf(), p = seg((mode === "bermuda" ? 17000 : 12000) * S.originMul);
@@ -6371,7 +7245,7 @@ document.addEventListener("pointerdown", () => { if (phase === "active") idleArm
 document.addEventListener("keydown", () => { if (phase === "active") idleArm(); }, { capture: true });
 setInterval(() => { if (phase === "active" && !idleTimer && S.idleBack) idleArm(); }, 3000);   // back on the ground after the flash: the clock starts again
 /* a card over a run: the run waits (his ask, 09-04) */
-const CARD_IDS = ["settings", "info", "board", "sysPick", "seePick", "shapePick", "briefPick", "privPick", "logPick", "langPick", "ideaPick", "roomPick", "checkPick", "nightPick", "schedPick", "repPick", "rvPick", "sitePick"];
+const CARD_IDS = ["settings", "info", "board", "sysPick", "seePick", "shapePick", "briefPick", "privPick", "logPick", "langPick", "ideaPick", "roomPick", "checkPick", "nightPick", "schedPick", "repPick", "rvPick", "astralPick", "sitePick"];
 function cardUp() { return CARD_IDS.some((id) => $(id) && !$(id).classList.contains("hide")); }
 function cardWatch() {
   const up = cardUp();
@@ -7342,15 +8216,18 @@ const voiceVol = () => Math.max(0, Math.min(1, S.voiceVol === undefined ? 0.55 :
 function voiceSay(name, onEnd) {                                 // muted means muted; the voice switch is its own
   voiceStop();
   if (muted || !S.voice) return false;
-  const a = new Audio("voice/" + (VOICE_LANGS.has(uiLang) ? uiLang + "/" : "") + (S.voiceSex === "f" ? "f/" : "") + name + ".mp3"); a.preload = "auto"; a.volume = voiceVol();
+  const guide = name.startsWith("guide-");
+  const locale = (guide ? uiLang !== "en" : VOICE_LANGS.has(uiLang)) ? uiLang + "/" : "";
+  const variant = !guide && S.voiceSex === "f" ? "f/" : "";
+  const a = new Audio("voice/" + locale + variant + name + ".mp3"); a.preload = "auto"; a.volume = voiceVol();
   a.playbackRate = S.voiceRate || 1.3; try { a.preservesPitch = true; } catch (e) {}   // a touch quicker than recorded, same pitch
   voiceEl = a; voiceName = name;
   a.onerror = () => {                                           // a language clip not there yet: the English one steps in
     if (voiceEl !== a) return;
-    if (VOICE_LANGS.has(uiLang) && a.src.indexOf("/voice/" + uiLang + "/") >= 0) { const en = new Audio(a.src.replace("/voice/" + uiLang + "/", "/voice/")); en.volume = a.volume; en.playbackRate = a.playbackRate; en.onended = () => { voiceHeard[name] = Date.now(); if (voiceEl === en) { voiceEl = null; voiceName = ""; } if (onEnd) onEnd(); }; en.onerror = () => { if (voiceEl === en) { voiceEl = null; voiceName = ""; } }; voiceEl = en; const p2 = en.play(); if (p2 && p2.catch) p2.catch(() => {}); return; }
+    if (!guide && VOICE_LANGS.has(uiLang) && a.src.indexOf("/voice/" + uiLang + "/") >= 0) { const en = new Audio(a.src.replace("/voice/" + uiLang + "/", "/voice/")); en.volume = a.volume; en.playbackRate = a.playbackRate; en.onended = () => { voiceHeard[name] = Date.now(); if (voiceEl === en) { voiceEl = null; voiceName = ""; } if (onEnd) onEnd(); }; en.onerror = () => { if (voiceEl === en) { voiceEl = null; voiceName = ""; } }; voiceEl = en; const p2 = en.play(); if (p2 && p2.catch) p2.catch(() => {}); return; }
     voiceEl = null; voiceName = "";
   };
-  a.onended = () => { voiceHeard[name] = Date.now(); if (voiceEl === a) { voiceEl = null; voiceName = ""; } if (onEnd) onEnd(); };
+  a.onended = () => { if (voiceEl !== a) return; voiceHeard[name] = Date.now(); voiceEl = null; voiceName = ""; if (onEnd) onEnd(); };
   const p = a.play(); if (p && p.catch) p.catch(() => { if (voiceEl === a) { voiceEl = null; voiceName = ""; } });
   return true;
 }
@@ -7376,7 +8253,7 @@ function skipCurrent() {
   t0 = -1e9;                                                    // the space stages: the clock jumps to the end
 }
 document.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("#ctl,#settings,#info,#board,#flash,#bFull,#bMute,#bLang,#bRed,#bShare,#bRoom,#roomPick,#checkPick,#nightPick,#schedPick,#repPick,#rvPick,#bNight,#bRv,#sitePick,#bIdea,#gvX,#sysPick,#langPick,#privPick,#logPick,#ideaPick,#seePick,#shapePick,#briefPick,#rotate,#guide,#instBar")) return;
+  if (e.target.closest("#ctl,#settings,#info,#board,#flash,#bFull,#bMute,#bLang,#bRed,#bShare,#bRoom,#roomPick,#checkPick,#nightPick,#schedPick,#repPick,#rvPick,#astralPick,#bAstral,#bNight,#bRv,#sitePick,#bIdea,#gvX,#sysPick,#langPick,#privPick,#logPick,#ideaPick,#seePick,#shapePick,#briefPick,#rotate,#guide,#instBar")) return;
   if (phase !== "chart" && faceTap(e)) return;                  // the portrait reads itself; it never skips the stage
   skipCurrent();
 });
@@ -8495,6 +9372,8 @@ function applyLang() {
   const secs = document.querySelectorAll("#setCard .setSec"), names = L10N.secs[uiLang] || L10N.secs.en;
   secs.forEach((el, i) => { if (names[i]) el.textContent = names[i]; });
   setTocBuild();                                                // the contents follow the section names
+  window.astral?.language();
+  $("guideVoiceNote").textContent = (GUIDE_L10N[uiLang]?.btn || GUIDE_BTN).note;
   if (guideAt >= 0) guideShow(guideAt);                          // the guide card re-reads itself in the new language
   loadDict();
 }
@@ -8504,14 +9383,20 @@ function langBuild() {
     const d = document.createElement("div"); d.className = "langRow" + (code === uiLang ? " on" : "");
     d.textContent = name; d.onclick = () => {
       uiLang = code; try { localStorage.setItem("ce5.lang", code); } catch (e) {}
-      sfx("key"); applyLang(); langBuild();
+      sfx("key");
+      if (guideAt >= 0) $("langPick").classList.add("hide");
+      applyLang(); langBuild();
     };
     el.appendChild(d);
   }
 }
 $("bLang").onclick = () => { sfx("cover"); langBuild(); $("langPick").classList.remove("hide"); };
-$("bLangClose").onclick = () => { sfx("cover"); $("langPick").classList.add("hide"); };
-$("langPick").addEventListener("click", (e) => { if (e.target === $("langPick")) $("langPick").classList.add("hide"); });
+function closeLanguagePicker() {
+  sfx("cover"); $("langPick").classList.add("hide");
+  if (guideAt >= 0) guideRead();
+}
+$("bLangClose").onclick = closeLanguagePicker;
+$("langPick").addEventListener("click", (e) => { if (e.target === $("langPick")) closeLanguagePicker(); });
 const GLYPHS = ["A", "文", "अ", "ع", "Я", "あ"];
 let glyphI = 0;
 setInterval(() => { glyphI = (glyphI + 1) % GLYPHS.length; const g = $("langGlyph"); if (g) g.textContent = GLYPHS[glyphI]; }, 2000);
@@ -8731,7 +9616,10 @@ if (S.opening && !reduced && !/[?&]noopen/.test(location.search) && phase === "c
       intro.t0 = performance.now() / 1000; clearInterval(gate);
     }
   }, 100);
-} else document.body.classList.remove("intro", "introHud");
+} else {
+  document.body.classList.remove("intro", "introHud");
+  if (guideRequest || (guideDue() && !/[?&](?:rvg|astral|noopen)\b/.test(location.search))) setTimeout(() => guideStart(false), 1200);
+}
 let savedTarget = false;
 function saveSettings() {
   try {
@@ -10499,6 +11387,7 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
   /* Loop 2: universal Escape closes top card/view cleanly; arrows & swipe step through globe locations */
   const CLOSE_MAP = [
     ["sitePick", () => { sfx("cover"); siteClose(); }],
+    ["astralPick", () => window.astral?.back()],
     ["rvPick", () => rvClose()],
     ["nightPick", () => nightClose()],
     ["repPick", () => repClose()],
@@ -10509,7 +11398,8 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
     ["seePick", () => { sfx("cover"); $("seePick").classList.add("hide"); }],
     ["privPick", () => { sfx("cover"); $("privPick").classList.add("hide"); }],
     ["logPick", () => { sfx("cover"); $("logPick").classList.add("hide"); }],
-    ["langPick", () => { sfx("cover"); $("langPick").classList.add("hide"); }],
+    ["langPick", closeLanguagePicker],
+    ["guide", guideEnd],
     ["ideaPick", () => { sfx("cover"); $("ideaPick").classList.add("hide"); }],
     ["roomPick", () => { sfx("cover"); $("roomPick").classList.add("hide"); }],
     ["sysPick", () => { sfx("cover"); $("sysPick").classList.add("hide"); }],
@@ -10540,5 +11430,6 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
   $("siteCard").addEventListener("pointercancel", () => { swOn = false; }, { passive: true });
 })();
 </script>
+<script src="astral.js?v=1"></script>
 </body>
 </html>
