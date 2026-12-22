@@ -1,0 +1,8 @@
+name = "ce5-board-relay"
+main = "worker.mjs"
+compatibility_date = "2025-10-01"
+
+[[ratelimits]]
+name = "BOARD_LIMIT"
+namespace_id = "9701"
+simple = { limit = 10, period = 60 }

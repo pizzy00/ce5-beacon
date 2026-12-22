@@ -803,6 +803,34 @@ body.intro #bNight { opacity: 0 !important; pointer-events: none !important; }
 #nightCard .ntFoot .bdBtns.hide { display: none; }
 #nightCard .ntSrc { margin-top: 8px; line-height: 1.6; color: rgba(240,236,221,0.55); }
 #nightCard .ntSrc a { color: var(--phos); }
+#nightCard #bNightClose { background: transparent; border: 0; padding: 6px; top: -8px; right: -38px; }
+#ntChart { cursor: crosshair; }
+#ntFinder { margin: 12px 0; padding: 10px 0; border-block: 1px solid #334041; line-height: 1.4; }
+#ntFinder button { background: transparent; color: var(--cyan); border: 1px solid #315464; padding: 6px; font: inherit; cursor: pointer; border-radius: 4px; }
+#ntFinder button:disabled { color: var(--ink); cursor: default; }
+#ntFinder button:hover:not(:disabled), #ntFinder button:focus-visible { border-color: var(--cyan); background: #10262d; }
+#ntFinder .ntTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+#ntLabel, #ntClock { color: var(--cyan); letter-spacing: 0.08em; }
+#ntTime { display: block; width: 100%; height: 32px; accent-color: var(--cyan); cursor: pointer; }
+#ntFinder .ntMap { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); align-items: center; gap: 8px; margin: 8px 0; }
+#nightCard #ntDome { width: 100%; height: auto; max-width: 176px; border: 0; background: transparent; justify-self: center; }
+#ntTargets { display: grid; gap: 4px; }
+#ntFinder #ntTargets button { text-align: start; min-height: 44px; font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+#ntTargets b { margin-inline-end: 6px; }
+#ntTargets span { display: block; color: #c1d0d4; font-variant-numeric: tabular-nums; }
+#ntHint { color: var(--cyan); }
+#ntLights { color: var(--amber); line-height: 1.65; margin-top: 4px; }
+#ntStudy { margin-top: 6px; color: #e8acff; }
+#ntStudy summary { cursor: pointer; padding: 8px 0; }
+#ntObject { width: 100%; color: var(--ink); background: #10141b; padding: 8px; border: 1px solid #695275; font: inherit; }
+#ntBearing, #ntCaveat { padding: 7px 0; line-height: 1.55; }
+#ntCaveat { color: #c1c2ce; }
+#ntStudy #ntPeak { color: #e8acff; border-color: #695275; }
+@media (max-width: 480px) {
+  #nightCard { padding-inline: 12px; }
+  #nightCard .setHead { padding-right: 30px; }
+  #nightCard #bNightClose { right: -4px; }
+}
 @media (max-height: 449px) {                                    /* a phone on its side: the foot of the column would sit on the console, so the key steps left of the people */
   #bNight { top: calc(196px + env(safe-area-inset-top, 0px)); right: 48px; }
   #nightHint { top: calc(199px + env(safe-area-inset-top, 0px)); right: 86px; }

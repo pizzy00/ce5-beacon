@@ -3,7 +3,7 @@
    and the two data files are all held locally. Live things (the travellers board, the satellite
    tiles of your own roof) are tried on the network first and simply fall away when there is none. */
 
-const VER = "ce5-v96";
+const VER = "ce5-v98";
 const SHELL = VER + "-shell";
 const LIVE = VER + "-live";
 
@@ -11,7 +11,8 @@ const LIVE = VER + "-live";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./styles.css?v=53",
+  "./stats.html",
+  "./styles.css?v=54",
   "./manifest.json",
   "./vendor/leaflet/leaflet.js?v=1",
   "./vendor/leaflet/leaflet.min.css?v=1",
@@ -48,8 +49,13 @@ self.addEventListener("install", (e) => {
       /* four at a time, so the page's own requests (the splash portrait, the maps) are never queued behind a hundred of
          ours on a first visit; one bad file must not sink the whole install */
       const q = PRECACHE.slice();
-      const worker = () => (q.length ? c.add(q.shift()).catch(() => null).then(worker) : Promise.resolve());
-      return Promise.all([worker(), worker(), worker(), worker()]);
+      const worker = () => (q.length ? c.add(new Request(new URL(q.shift(), self.registration.scope), {cache:"reload"})).catch(() => null).then(worker) : Promise.resolve());
+      return Promise.all([worker(), worker(), worker(), worker()]).then(async () => {
+        // A failed essential download must not evict the last working offline version.
+        for (const key of ["./", "./styles.css?v=54", "./vendor/leaflet/leaflet.js?v=1"]) {
+          if (!await c.match(key)) throw new Error("Incomplete offline install");
+        }
+      });
     }).then(() => self.skipWaiting())
   );
 });
@@ -57,7 +63,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== LIVE && k !== REM).map((k) => caches.delete(k))))   // the reminder's spot survives updates
+      .then((keys) => Promise.all(keys.filter((k) => /^ce5-v\d+-(shell|live)$/.test(k) && k !== SHELL && k !== LIVE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -91,13 +97,16 @@ async function remCheck(now) {
   const j = await r.json(), T = (j.hourly && j.hourly.time) || [], C = (j.hourly && j.hourly.cloud_cover) || [];
   const today = T.length ? T[0].slice(0, 10) : "", vals = [];
   T.forEach((t, i) => { const hh = +t.slice(11, 13); if (((t.slice(0, 10) === today && hh >= 21) || (t.slice(0, 10) !== today && hh <= 1 && vals.length < 5)) && typeof C[i] === "number" && isFinite(C[i])) vals.push(C[i]); });
-  if (!vals.length) return null;
+  if (vals.length !== 5 || vals.some(v => v < 0 || v > 100)) return null;
   const cloud = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length), lit = remMoon(d.getTime());
   if (cloud > 25 || lit > 0.6) return { ok: false, cloud, lit };
-  o.last = remDay(d); await remSave(o);
+  const current = await remLoad();
+  if (!current || current.la !== o.la || current.lo !== o.lo || current.last === remDay(d)) return null;
   await self.registration.showNotification("TONIGHT LOOKS GOOD", {
     body: "Clear sky after dark (about " + cloud + "% cloud) and " + (lit < 0.15 ? "almost no Moon" : "a dim Moon") + ". A good night for the beacon.",
     icon: "icon-192.png", badge: "icon-192.png", tag: "ce5-goodnight", data: { url: "./" } });
+  const latest = await remLoad();
+  if (latest && latest.la === o.la && latest.lo === o.lo) await remSave({...latest, last: remDay(d)});
   return { ok: true, cloud, lit };
 }
 self.addEventListener("periodicsync", (e) => { if (e.tag === "ce5-goodnight") e.waitUntil(remCheck().catch(() => null)); });
@@ -112,47 +121,67 @@ function isLive(url) {                                           // the board an
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.headers.has("X-CE5-Refresh")) return;
   const url = req.url;
 
-  if (isLive(url)) {                                             // network first, cached copy as a lifeline
-    e.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok && /raw\.githubusercontent|api\.github/.test(url)) {
-          const copy = res.clone();
-          caches.open(LIVE).then((c) => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match(req))
-    );
+  if (isLive(url)) {
+    // The board's cache-buster changes on every visit. Keep one snapshot for offline use.
+    const key = new URL(url);
+    const board = key.origin === "https://raw.githubusercontent.com" && key.pathname === "/pizzy00/ce5-board/main/board.json";
+    if (!board && !["api.github.com", "raw.githubusercontent.com"].includes(key.hostname)) return;
+    if (board) key.search = "";
+    e.respondWith(fetch(req).then(async res => {
+      if (res.ok) {
+        const copy = res.clone();
+        await caches.open(LIVE).then(c => c.put(key.href, copy)).catch(() => {});
+      }
+      if (res.status >= 500 || res.status === 429) {
+        const saved = await (await caches.open(LIVE)).match(key.href);
+        if (saved) return saved;
+      }
+      return res;
+    }).catch(async () => (await (await caches.open(LIVE)).match(key.href)) || Response.error()));
     return;
   }
 
-  if (req.mode === "navigate") {                                 // the page itself: always ask the network first,
-    e.respondWith(                                               // or a returning visitor runs the previous build all session
-      fetch(req).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(SHELL).then(function (c) { c.put("./", copy); }).catch(function () {});
-        }
-        return res;
-      }).catch(function () {
-        return caches.match("./").then(function (hit) { return hit || caches.match(req); });
-      })
-    );
+  if (req.mode === "navigate") {
+    // Keep the app and logbook independent. Shared session URLs may contain private parameters.
+    const page = new URL(url);
+    page.search = page.hash = "";
+    const root = self.registration.scope;
+    const home = page.href === root || page.href === new URL("index.html", root).href;
+    const stats = page.href === new URL("stats.html", root).href;
+    if (!home && !stats) return;
+    const key = home ? root : page.href;
+    const response = fetch(req).then(async res => {
+      if (res.ok && !res.redirected && (res.headers.get("content-type") || "").includes("text/html")) {
+        const copy = res.clone();
+        await caches.open(SHELL).then(c => c.put(key, copy)).catch(() => {});
+      }
+      if (res.status >= 500 || res.status === 429) {
+        const saved = await (await caches.open(SHELL)).match(key);
+        if (saved) return saved;
+      }
+      return res;
+    }).catch(async () => {
+      const c = await caches.open(SHELL);
+      return (await c.match(key)) || (home && await c.match("./index.html")) || Response.error();
+    });
+    e.respondWith(response);
     return;
   }
 
-  if (url.startsWith(self.location.origin)) {                    // our own files: cache first, then refresh behind you
+  if (url.startsWith(self.registration.scope)) {
     e.respondWith(
-      caches.match(req).then((hit) => {                          // exact URL, ?v= and all: a bumped version misses on purpose
+      caches.open(SHELL).then(async (shell) => {
+        const hit = await shell.match(req);
         const net = fetch(req).then((res) => {
-          if (res && res.ok) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put(req, copy)).catch(() => {});
           }
           return res;
-        }).catch(() => caches.match(req, { ignoreSearch: true }));   // no signal: any cached copy of this file will do
+        }).catch(() => shell.match(req, { ignoreSearch: true }));
         return hit || net;
       })
     );

@@ -1,0 +1,124 @@
+const {chromium}=require("playwright"), http=require("node:http"),fs=require('node:fs'),path=require('node:path');
+const root=process.argv[2]||path.resolve(__dirname,'..');
+const assert=require('node:assert/strict');
+const mime={'.js':'application/javascript','.json':'application/json','.html':'text/html','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
+const srv=http.createServer((req,res)=>{
+ let file=new URL(req.url,'http://localhost/').pathname.slice(1)||'index.html';
+ let target=path.resolve(root,file);
+ if(!target.startsWith(root+path.sep)||!mime[path.extname(file)]||file.includes('.git')||!fs.existsSync(target))return res.writeHead(404).end();
+ res.writeHead(200,{'Content-Type':mime[path.extname(file)]});fs.createReadStream(target).pipe(res);
+});
+srv.listen(0,'127.0.0.1',async()=>{
+ let b;
+ try{
+ const url='http://127.0.0.1:'+srv.address().port+'/';
+ b=await chromium.launch({channel:'chrome',args:['--mute-audio']});
+ const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true});
+ await c.route('**/*',r=>r.request().url().startsWith(url)&&r.request().method()==='GET'?r.continue():r.abort());
+ const p=await c.newPage();
+ p.setDefaultTimeout(14000);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message.slice(0,120)));
+ await p.addInitScript(()=>{localStorage.setItem('ce5.guide.v1','1');localStorage.setItem('ce5.check.v1','1')});
+ await p.goto(url+'?noopen&lang=en',{waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>navigator.serviceWorker.controller);
+ const count=await p.evaluate(async()=>(await(await caches.open('ce5-v98-shell')).keys()).length);
+ console.log('cache count',count);assert.ok(count>=112);
+ await p.waitForFunction(()=>typeof phase!=='undefined'&&phase==='chart');
+ await p.waitForTimeout(1500);
+ await p.locator('#bNight').tap();
+ await p.waitForTimeout(450);
+ if(process.env.CE5_CAPTURE) await p.screenshot({path:process.env.CE5_CAPTURE});
+ const cases=await p.evaluate(()=>{
+  const time=Date.UTC(2026,11,21,1), hour=3600000;
+  const o={from:time,to:time+hour*4,t0:time,step:NT_STEP,sun:Array(50).fill(-30),moon:Array(50).fill(-10),lit:0};
+  const forecast={t0:time,cc:[98,null,null,99,100],pp:[0,0,0,0,0]};
+  const missing=ntJudge(o,forecast,time);
+  const clear=ntJudge(o,{...forecast,cc:[98,0,99,99,99]},time);
+  const offline=ntJudge(o,null,time);
+  const polar=ntTonight(89,0,Date.UTC(2026,5,21,12));
+  return [missing.best===null,clear.best!==null,offline.best!==null&&!offline.known,polar.polar==='day',
+   document.querySelectorAll('#ntTargets button').length>0];
+ });
+ assert.deepEqual(cases,[true,true,true,true,true]);
+ await p.locator('#ntStudyTitle').tap();
+ await p.waitForFunction(()=>ntTrack!==null);
+ assert.equal(await p.locator('#ntObject option').count(),18);
+ await p.locator('#ntObject').selectOption('11');
+ await p.locator('#ntPeak').tap();
+ assert.equal(await p.evaluate(()=>ntPickTime===ntTrack.high.at && ntTrack.path.every(x=>x.alt<=ntTrack.high.alt)),true);
+ assert.match(await p.locator('#ntBearing').innerText(),/HD 139139/);
+ await p.locator('#ntStudyTitle').tap();
+ await p.locator('#ntReset').tap();
+ const old=await p.locator('#ntClock').innerText();
+ await p.locator('#ntTime').press('Home');
+ await p.locator('#ntTime').press('ArrowRight');
+ assert.notEqual(await p.locator('#ntClock').innerText(),old);
+ await p.locator('#ntReset').tap();
+ const pick=p.locator('#ntTargets button').first(), id=await pick.getAttribute('data-star');
+ await pick.tap();assert.equal(await p.evaluate(()=>selected.id),id);
+ console.log('sky preview picked',id);
+ const engage=p.locator('#bEngage');
+ await engage.tap({timeout:5000});await p.waitForTimeout(550);await engage.tap({timeout:5000});
+ await p.waitForTimeout(750);
+ console.log('after start',await p.evaluate(()=>[phase,document.body.className]));
+ assert.notEqual(await p.evaluate(()=>phase),'chart');
+ await engage.tap({timeout:5000});await p.waitForTimeout(750);
+ console.log('after stop',await p.evaluate(()=>[phase,document.body.className]));
+ assert.equal(await p.evaluate(()=>phase),'chart');
+ await p.evaluate(()=>{
+   localStorage.setItem(LOG_KEY,'{}');localStorage.setItem(PEND_KEY,'{}');logTrip();
+   $('bIdea').click();$('ideaTxt').value='Add more stars 星を追加';$('bIdeaSend').click();
+ });
+ assert.deepEqual(await p.evaluate(()=>[readLog().length,readPending().length,localStorage.getItem('ce5.idea.draft')]),[1,0,'Add more stars 星を追加']);
+ await p.evaluate(()=>{ $('bIdeaClose').click(); openBoard() });
+ await p.waitForTimeout(400);
+ await p.evaluate(()=>{ $('bdWipe').click();$('bdWipe').click(); });
+ assert.equal(await p.evaluate(()=>readLog().length),0);
+ const cacheInfo=()=>p.evaluate(async()=>{const t=await (await (await caches.open('ce5-v98-shell')).match('./')).text();return [t.includes('id="bEngage"'),t.match(/<title>(.*?)<\/title>/i)?.[1]]});
+ const saved=await p.evaluate(async()=>{
+   localStorage.setItem(SAVE_KEY,JSON.stringify({S:{voiceRate:1.1,voiceRateSet:true,skyA:0.9},target:{lat:32,lon:45}}));
+   loadSettings();const own=targetIsMine;
+   setupApply({s:{breath:6},t:[44,33]},true);
+   saveSettings();
+   const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
+   const codeOK=setupApply(setupUnpack('1zdluna'),true);
+   localStorage.setItem(SAVE_KEY,JSON.stringify({S:"invalid"}));
+   const bad=loadSettings();
+   localStorage.setItem(RV_KEY,'{}');rvNew();rvSeal();
+   localStorage.setItem(SAVE_KEY,JSON.stringify(saved));
+   await caches.open('unrelated-test-cache');await caches.open('ce5-remind');
+   return [own,saved.target,codeOK,selected.id,bad,rvRead().length,saved.S.voiceRate,saved.S.skyA];
+ });
+ assert.deepEqual(saved,[true,{lat:32,lon:45},true,'luna',false,1,1.1,0.9]);
+ console.log('cache before stats',await cacheInfo());
+ await c.setOffline(true);
+ await p.evaluate(()=>freshCopy());
+ assert.ok((await p.evaluate(()=>caches.keys())).includes('unrelated-test-cache'));
+ assert.ok((await p.evaluate(()=>caches.keys())).includes('ce5-remind'));
+ await p.goto(url+'?noopen&s=berm#ll=12,34',{waitUntil:'domcontentloaded'});
+ assert.deepEqual(await p.evaluate(()=>{saveSettings();return [TARGET.lat,targetIsMine,selected.id,JSON.parse(localStorage.getItem(SAVE_KEY)).target.lat]}),[12,false,'berm',32]);
+ await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
+ console.log('offline first',await p.title(),await p.locator('#bEngage').count());
+ assert.deepEqual(await p.evaluate(()=>[TARGET.lat,targetIsMine]),[32,true]);
+ await c.setOffline(false);await p.goto(url+'stats.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
+ console.log('cache after stats',await cacheInfo());
+ await c.setOffline(true);await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
+ console.log('offline after stats',await p.title(),await p.locator('#bEngage').count());
+ assert.equal(await p.locator('#bEngage').count(),1);
+ await p.goto(url+'stats.html',{waitUntil:'domcontentloaded'});
+ assert.match(await p.title(),/Logbook/);assert.deepEqual(errors,[]);
+ for(const [lang,width,height] of [['es',320,700],['ar',390,844],['ja',800,1280]]){
+   await p.setViewportSize({width,height});
+   await p.goto(url+'index.html?noopen&lang='+lang,{waitUntil:'domcontentloaded'});
+   await p.waitForFunction(code=>langDictFor===code,lang);
+   await p.evaluate(()=>nightOpen());
+   await p.waitForTimeout(300);
+   const layout=await p.evaluate(()=>[$('ntLabel').textContent,$('nightCard').scrollWidth-$('nightCard').clientWidth]);
+   console.log(lang,layout);assert.notEqual(layout[0],'SKY PREVIEW');assert.equal(layout[1],0);
+   await p.keyboard.press('Escape');assert.equal(await p.locator('#nightPick').isVisible(),false);
+ }
+ assert.deepEqual(errors,[]);
+ console.log('CE5 regression checks passed');
+ }catch(e){console.log(e.message.slice(0,700));process.exitCode=1}
+ finally{if(b)await b.close();srv.close()}
+});

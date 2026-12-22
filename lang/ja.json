@@ -1002,5 +1002,14 @@
  "THE PHOTO COULD NOT BE KEPT IN THIS BROWSER · THE REST OF THE REPORT IS SAVED": "このブラウザでは写真を保存できませんでした · レポートの残りは保存済みです",
  "REPORT HANDED OVER · PASTE IT INTO THE FORM AT NUFORC.ORG": "レポートを渡しました · NUFORC.ORG のフォームに貼り付けてください",
  "NUFORC DRAFT SAVED · NOTHING WAS SENT": "NUFORC 用の下書きを保存 · 何も送信していません",
- "SIGHTING REPORT DELETED FROM THIS DEVICE": "目撃レポートをこの端末から削除しました"
+ "SIGHTING REPORT DELETED FROM THIS DEVICE": "目撃レポートをこの端末から削除しました",
+ "SKY PREVIEW": "星空プレビュー",
+ "TAP A TARGET TO SELECT IT": "目的地をタップして選択",
+ "NO TARGETS ABOVE THE HORIZON": "地平線の上に目的地がありません",
+ "DAYLIGHT": "昼間",
+ "SAVE DRAFT": "下書きを保存",
+ "DRAFT SAVED ON THIS DEVICE": "この端末に下書きを保存しました",
+ "BOARD READ ONLY · NEW TRIPS STAY ON THIS DEVICE": "掲示板は閲覧専用です。新しい旅の記録はこの端末に残ります",
+ "STORAGE UNAVAILABLE": "保存できません",
+ "QUEUED FOR THE BOARD": "投稿待ちです"
 }

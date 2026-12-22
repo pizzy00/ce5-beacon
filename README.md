@@ -6,7 +6,27 @@ A contact console for the night sky, in your pocket.
 
 Pick an alien star system on a turning sky, press START, and ride Polaris to Sol to Luna to Earth, then descend on real satellite imagery onto the exact spot you are standing. A breath bar keeps the pace. A calm voice reads the first-night guide in nine languages. Each system carries a portrait of who you are calling, drawn from witness accounts. The Hubble Ultra Deep Field sits behind the chart. Nearly everything is a setting.
 
-One HTML file, no framework, no backend, no account, nothing tracked. Installs as a home-screen app and works offline once loaded.
+The console installs as a home-screen app. After the first successful cache fill, the chart, sky preview and journal work offline. Weather and map imagery need a connection. The public board is read-only by default.
+
+## Tonight's sky
+
+Open the weather button and move the time slider or tap the chart. The cyan line marks the preview time. The amber line marks the current time when it falls inside the chart. The sky dome faces up, with north at the top and east on the left. Its numbered dots show up to three of your enabled destinations above the horizon, ranked by altitude. Tap a name to select it for the next session. The preview does not schedule a launch.
+
+The bearings are estimates for your target spot. The upward arrow gives elevation above the horizon. Clouds, daylight and local terrain can obscure a target. Without a forecast the app uses the Sun and Moon alone. Gaps in a partial forecast do not count as clear skies.
+
+Expand **Research stars** for a separate list of 18 objects from the local CE5 research catalog. Pick a star and tap **Highest tonight** to jump to its highest sampled altitude during the displayed night. A downward arrow means the star is below the horizon. The violet track uses five-minute steps. These are research subjects with no confirmed technosignatures.
+
+## Public board
+
+With an empty `BOARD_RELAY`, the app reads the existing board, keeps new trips on the device and lets you save an idea draft locally. Previously queued submissions remain in browser storage. Enabling sync on the production site resumes the queue and daily visit counts. Never put a GitHub credential in the page or repository.
+
+An optional Cloudflare Worker lives in `relay/`. To enable it, use a fresh owner credential restricted to Issues write access on `pizzy00/ce5-board`. Revoke any previous browser credential. In the relay directory, choose an unused [rate limit namespace](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), deploy with Wrangler and set the Worker secret with `wrangler secret put BOARD_SECRET`. Set `BOARD_RELAY` in the page to the deployed HTTPS URL ending in `/board`. Keep local secret files outside this public Pages tree.
+
+The relay accepts public input. It restricts the issue format and destination and rate limits requests by IP. Its origin filter is a browser check. It does not authenticate visitors. Review traffic and abuse controls before enabling public writes.
+
+## Tests
+
+Run `node tests/relay.mjs` for the simulated board checks. With Playwright and Chrome installed, run `node tests/smoke.cjs` for the app checks. They use a temporary loopback server and block external requests.
 
 ## Run it
 

@@ -41,7 +41,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css?v=1" />
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=53" />
+<link rel="stylesheet" href="styles.css?v=54" />
 </head>
 <body class="intro introHud">
 
@@ -487,7 +487,7 @@
       <div class="setLbl">FROM THE PERSON WHO BUILT THIS</div>
       <div class="infoP"><b>It has never worked for me.</b></div>
       <div class="infoP">I have sat outside, run the whole protocol, and had nothing come back. I built this console anyway, because I do not think one person's empty night settles anything. It might work for you. It might work for somebody in a country I will never visit, on a night I will never hear about.</div>
-      <div class="infoP">That is why every trip lands on a public board. We are not each doing this alone in the dark. If enough of us stand outside on the same steps, on purpose, and one of us gets something real, that counts for far more than anything I could turn up by myself. Our own governments have spent seventy years telling us there was nothing to see while they quietly kept the files. Whatever the truth is, they were never going to be the ones to hand it over. So we go and look for ourselves.</div>
+      <div class="infoP">That is why there is a public board of past trips. We are not each doing this alone in the dark. If enough of us stand outside on the same steps, on purpose, and one of us gets something real, that counts for far more than anything I could turn up by myself. Our own governments have spent seventy years telling us there was nothing to see while they quietly kept the files. Whatever the truth is, they were never going to be the ones to hand it over. So we go and look for ourselves.</div>
       <div class="infoP">No promises and no claims. Go outside, breathe, be polite, and see what happens.</div>
     </div>
     <div class="setRow">
@@ -915,10 +915,28 @@
 </div>
 <div id="nightPick" class="hide">
   <div id="nightCard">
-    <div class="setHead display">TONIGHT'S SKY <span id="bNightClose">&#10005;</span></div>
+    <div class="setHead display">TONIGHT'S SKY <button type="button" id="bNightClose" aria-label="Close">&#10005;</button></div>
     <div class="ntVerdict" id="ntVerdict" data-nol10n></div>
     <canvas id="ntChart" role="img" aria-label="Tonight from sunset to sunrise: the darkness, the Moon and the clouds"></canvas>
     <div class="ntKey"><span><i class="kDark"></i>FULL DARK</span><span><i class="kMoon"></i>MOON UP</span><span><i class="kCloud"></i>CLOUD COVER</span><span><i class="kBest"></i>BEST WINDOW</span><span><i class="kNow"></i>NOW</span></div>
+    <section id="ntFinder" data-nol10n>
+      <div class="ntTop"><label for="ntTime" id="ntLabel"></label><output for="ntTime" id="ntClock"></output></div>
+      <input type="range" id="ntTime" min="0" step="1" dir="ltr">
+      <div class="ntTop"><span id="ntWeather"></span><button type="button" id="ntReset"></button></div>
+      <div class="ntMap">
+        <canvas id="ntDome" width="320" height="320" aria-hidden="true"></canvas>
+        <div id="ntTargets"></div>
+      </div>
+      <div id="ntHint"></div>
+      <div id="ntLights"></div>
+      <details id="ntStudy">
+        <summary id="ntStudyTitle"></summary>
+        <select id="ntObject" aria-labelledby="ntStudyTitle"></select>
+        <div id="ntBearing"></div>
+        <button type="button" id="ntPeak"></button>
+        <div id="ntCaveat"></div>
+      </details>
+    </section>
     <div class="ntGrid">
       <div class="setLbl">SUNSET</div><div class="ntVal" id="ntvSet" data-nol10n></div>
       <div class="setLbl">FULL DARK</div><div class="ntVal" id="ntvDark" data-nol10n></div>
@@ -953,8 +971,8 @@
     <div class="setStat">NO ACCOUNTS · NO ANALYTICS · NO TRACKERS · NO ADS · NO COOKIES OF OURS · WE NEVER SEE YOUR NAME, EMAIL, OR LOCATION</div>
     <div class="setLbl">WHAT STAYS ON YOUR DEVICE ONLY</div>
     <div class="setStat">YOUR SETTINGS, YOUR CALL-SIGN, YOUR TRIP LOG AND YOUR TARGET SPOT LIVE IN THIS BROWSER'S OWN STORAGE AND NEVER LEAVE IT · IF YOU USE THE GPS KEY, YOUR POSITION IS READ BY YOUR OWN BROWSER, DRAWN ON YOUR OWN SCREEN, AND SENT TO NO SERVER OF OURS · THE ONE EXCEPTION IS THE PICTURE ITSELF: LIKE EVERY MAP APP EVER MADE, YOUR BROWSER ASKS A PUBLIC MAP SERVICE (ESRI WORLD IMAGERY) FOR THE IMAGE TILES OVER THAT AREA, AND IF YOU TYPE AN ADDRESS INSTEAD IT IS LOOKED UP BY OPENSTREETMAP · CLEARING BROWSER DATA ERASES ALL OF IT</div>
-    <div class="setLbl">THE ONLY THINGS THAT EVER LEAVE</div>
-    <div class="setStat">THE PUBLIC TRAVELLERS BOARD RECEIVES: ONE ANONYMOUS "VISIT" MARK PER DEVICE PER DAY (A RANDOM ID, A DATE, AND THE TWO-LETTER CODE OF THE LANGUAGE THIS CONSOLE IS SET TO — SO WE CAN SEE WHICH TRANSLATIONS ARE ACTUALLY BEING READ, AND NOTHING ELSE) · EACH TRIP YOU COMPLETE (YOUR MADE-UP CALL-SIGN + THE DESTINATION) · ANY IDEA YOU CHOOSE TO SEND (YOUR CALL-SIGN + YOUR WORDS) · ALL OF THAT IS PUBLIC BY DESIGN AND CONTAINS NOTHING ABOUT WHO YOU REALLY ARE</div>
+    <div class="setLbl">PUBLIC BOARD</div>
+    <div class="setStat">WHEN BOARD SYNC IS ENABLED, THE PUBLIC BOARD RECEIVES A DAILY VISIT WITH YOUR LANGUAGE, COMPLETED TRIPS WITH CALL-SIGN AND DESTINATION, AND IDEAS YOU SUBMIT WITH YOUR CALL-SIGN. IN READ-ONLY MODE, NEW TRIPS AND IDEAS STAY HERE.</div>
     <div class="setLbl">GROUP SESSIONS</div>
     <div class="setStat">A ROOM SENDS ONLY TIMING, THE CHOSEN SYSTEM AND THE HOST'S SETUP CODE BETWEEN THE PHONES, THROUGH THE FREE PEERJS RELAY · NEVER A LOCATION, NEVER A NAME · NOTHING IS STORED ANYWHERE</div>
     <div class="setLbl">TONIGHT'S SKY</div>
@@ -977,11 +995,11 @@
 <div id="ideaPick" class="hide">
   <div id="ideaCard">
     <div class="setHead display">IDEAS FOR THE BEACON <span id="bIdeaClose">✕</span></div>
-    <div class="setStat">TELL ME WHAT TO ADD — DATA, OPTIONS, SETTINGS, ANYTHING. IT LANDS ON THE PUBLIC BOARD WITH YOUR CALL-SIGN.</div>
+    <div class="setStat">IDEAS POSTED TO THE BOARD ARE PUBLIC AND INCLUDE YOUR CALL-SIGN.</div>
     <textarea id="ideaTxt" dir="auto" maxlength="240" placeholder="YOUR IDEA (A FEW WORDS TO A FEW LINES)"></textarea>
-    <div class="bdBtns" style="margin-top:8px"><span class="setBtn" id="bIdeaSend">SEND IT UP</span></div>
-    <div class="setStat" id="ideaStat"></div>
-    <div class="setStat">PLAIN WORDS ONLY · LINKS, CODE AND MARKUP ARE DROPPED ON THE WAY · SIX A DAY PER DEVICE</div>
+    <div class="bdBtns" style="margin-top:8px"><span class="setBtn" id="bIdeaSend" data-nol10n>SEND IT UP</span></div>
+    <div class="setStat" id="ideaStat" role="status" data-nol10n></div>
+    <div class="setStat" id="ideaRules">PLAIN WORDS ONLY · LINKS, CODE AND MARKUP ARE DROPPED ON THE WAY · SIX A DAY PER DEVICE</div>
     <div id="ideaMsgBlock" class="hide">                        <!-- the greeting lives at the foot of the settings page, only there (his call, 09-04) -->
     <div class="setLbl" style="margin-top:14px">SENDING A GREETING TO THEM INSTEAD?</div>
     <div class="setStat">THAT IS NOT AN IDEA FOR ME — IT IS THE MESSAGE YOUR BEACON TRANSMITS IN MORSE. SET IT HERE AND IT GOES OUT ON YOUR NEXT TRIP.</div>
@@ -1150,6 +1168,7 @@ const S = { breath: 4, spaceMul: 0.5, diveMul: 0.5, originMul: 0.5, flyby: 5, de
   deep: false, deepA: 0.15, sky: "hudf", skyA: 0.1, skyASet: false, spin: 0.05, trails: true, planets: true, traffic: true,
   earthSrc: "photo", cloudA: 0.15, cloudSpd: 0.6, uTime: 600, exo: false, attract: true, sysHold: 7.5,
   shipSpd: 1, shipRnd: true, rndDef: 0, shipN: 0.5, lblBack: 0.35, point: false, roadster: false, sites: true, pyr: true, nukes: false, timeline: false, opening: true, faces: true, face: "both", sfx: true, buzz: false, buzzMorse: true, buzzNuke: true, buzzLand: true, buzzBridge: true, voice: true, voiceSex: "m", voiceRate: 1.3, voiceVol: 0.55, guideAuto: true, flySnd: true, amb: true, fps: false, noGuide: false, lore: true, tapLook: true, pursue: false, uso: false, trueSky: true, bBar: true, iso: true, fleetN: 3, fleetTag: true, poles: true, ages: false,
+  voiceRateSet: false,
   sysOn: { zeta: true, plei: true, siri: true, arct: true, vega: true, orio: true, andr: true, proc: true, drac: false, erid: true, acen: true },
   loreBy: { lazar: true, lear: true, meier: true, contact: true, anon: true, doty: true } };   // whose claims show: each voice has its own switch
 const LORE_BY = ["lazar", "lear", "meier", "contact", "anon", "doty"];   // frozen order for the setup code: append, never insert
@@ -7426,8 +7445,8 @@ const SAVE_KEY = "ce5.console.v1";
 /* ---------------- the travellers board ---------------- */
 const BOARD_REPO = "pizzy00/ce5-board";                          // the board lives on GitHub, no server: trips = issues, an Action writes board.json
 const BOARD_READ = "https://raw.githubusercontent.com/" + BOARD_REPO + "/main/board.json";
-const BOARD_TOKEN = ["github_", "pat_", "11AJEIWCQ0G9GrjsTsiG", "2Q_37K2EnOkOq0MKaApe", "s8thoHgoWfUm8PJn2jHc", "PyhRMYBTEX2MPEFmY5bC", "J5"].join("");                                 // a fine-grained token for THAT repo only, Issues: write (it can do nothing else);
-                                                                 // kept in pieces so GitHub's scanner does not revoke it (it is public by design)
+// Only the optional relay has a GitHub credential. An empty URL keeps this build local-only for writes.
+const BOARD_RELAY = "";
 const BOARD_API = "https://api.github.com/repos/" + BOARD_REPO + "/contents/board.json?ref=main";   // fresh; the raw file is the fallback
 let boardDead = 0;                                               // 401/403/404 from filing: the key is dead or throttled, stop trying this session
 const LOG_KEY = "ce5.log.v1", NAME_KEY = "ce5.callsign", PEND_KEY = "ce5.pending.v1";
@@ -7448,7 +7467,13 @@ let storeOK = true;                                              // some browser
 try { localStorage.setItem("ce5.probe", "1"); localStorage.removeItem("ce5.probe"); } catch (e) { storeOK = false; }
 try { callsign = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
 if (!callsign) { callsign = rollName(); try { localStorage.setItem(NAME_KEY, callsign); } catch (e) {} }
-function readLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]") || []; } catch (e) { return []; } }
+function storedList(key, fallback = []) {
+  try {
+    const rows = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(rows) ? rows.filter(r => r && typeof r === "object" && !Array.isArray(r)) : fallback;
+  } catch (e) { return fallback; }
+}
+function readLog() { return storedList(LOG_KEY); }
 /* ---------------- the card: a picture of tonight, made here, shared by you ----------------
    1080 x 1350 (a portrait post): the system you called, the render, the date, a rounded spot (never the exact one),
    the route, the message. Drawn on a canvas in the browser; the app sends nothing anywhere. */
@@ -7541,30 +7566,35 @@ function logTrip() {                                            // a run reached
   const L = readLog(); L.push(trip); while (L.length > 200) L.shift();
   try { localStorage.setItem(LOG_KEY, JSON.stringify(L)); } catch (e) {}
   const ns = nightStats(L); if (ns.streak >= 2) log("NIGHT " + ns.streak + " IN A ROW" + (ns.streak >= ns.best ? " \u00b7 YOUR BEST" : ""), "cy");
-  const P = readPending(); P.push(trip); while (P.length > 50) P.shift();
-  writePending(P);
+  if (BOARD_HOME) {
+    const P = readPending(); P.push({ id: trip.id, n: trip.n, d: trip.d });
+    writePending(P.slice(-50));
+  }
   repDue = trip.id;                                              // back on the chart, one line points at the sighting report
   flushPending();
 }
 let memPend = [];                                                // the queue when site data is blocked: this session only
-function readPending() { if (!storeOK) return memPend.slice(); try { return JSON.parse(localStorage.getItem(PEND_KEY) || "[]") || []; } catch (e) { return memPend.slice(); } }
-function writePending(P) { memPend = P; try { localStorage.setItem(PEND_KEY, JSON.stringify(P)); } catch (e) {} }
+function readPending() { return storeOK ? storedList(PEND_KEY, memPend.slice()) : memPend.slice(); }
+function writePending(P) {
+  memPend = P;
+  try { localStorage.setItem(PEND_KEY, JSON.stringify(P)); } catch (e) { storeOK = false; }
+}
 let flushing = false;
 function flushPending() {
   if (!BOARD_HOME) return;                                      // test loads never touch the board                                       // file what this device still owes the board, one issue per trip
-  if (!BOARD_TOKEN || boardDead || flushing || !navigator.onLine) return;
+  if (boardDead || flushing || !navigator.onLine) return;
   const P = readPending(); if (!P.length) return;
   flushing = true;
   const trip = P[0];
   if (trip.sent && Date.now() - trip.sent < 60000) { flushing = false; return; }  // already in flight
   writePending(readPending().map((x) =>                           // mark it before the post, so a reload mid-request cannot re-file it
     (x.id === trip.id ? Object.assign({}, x, { sent: Date.now() }) : x)));
-  fetch("https://api.github.com/repos/" + BOARD_REPO + "/issues", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + BOARD_TOKEN, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-    body: JSON.stringify(trip.v ? { title: "VISIT", body: JSON.stringify({ id: trip.id, v: 1, day: trip.day, l: uiLangSeen }) }
-                        : trip.txt ? { title: "IDEA", body: JSON.stringify({ id: trip.id, n: trip.n, txt: trip.txt }) }
-                                 : { title: "TRIP \u00b7 " + trip.d, body: JSON.stringify({ id: trip.id, n: trip.n, d: trip.d }) })
+  // Limit outbound fields to the public subset. Notes, GPS and reports stay in the journal.
+  const payload = trip.v ? {id: trip.id, v: 1, day: trip.day, l: uiLangSeen}
+    : trip.txt ? {id: trip.id, n: trip.n, txt: trip.txt} : {id: trip.id, n: trip.n, d: trip.d};
+  fetch(BOARD_RELAY, {
+    method: "POST", headers: {"Content-Type":"application/json"}, credentials: "omit",
+    referrerPolicy: "no-referrer", redirect: "error", body: JSON.stringify(payload)
   }).then((r) => {
     if (r.ok || r.status === 422) {                               // filed (or refused for good): drop THIS trip by id, never a stale snapshot
       writePending(readPending().filter((x) => x.id !== trip.id));
@@ -7587,7 +7617,7 @@ $("setCard").addEventListener("change", (e) => { if (e.target.matches("input, se
 $("setCard").addEventListener("click", (e) => { if (e.target.closest(".setBtn, #bClose")) sfx("cover"); });
 $("sysCard").addEventListener("change", (e) => { if (e.target.matches("input")) sfx("key"); });
 $("sysCard").addEventListener("click", (e) => { if (e.target.closest(".setBtn, #bSysClose")) sfx("cover"); });
-const BOARD_HOME = location.hostname === "pizzy00.github.io"    // only the real site talks to the board,
+const BOARD_HOME = BOARD_RELAY.startsWith("https://") && location.hostname === "pizzy00.github.io"    // only the real site talks to the board,
   && !navigator.webdriver && !/bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent);   // v90: and never a test browser or a robot
 const VISIT_KEY = "ce5.visit.day";
 function countVisit() {                                          // one VISIT per device per day, riding the same queue
@@ -8018,6 +8048,7 @@ $("bdWipe").onclick = () => {                                    // two taps, fo
   if (!wipeArmed) { wipeArmed = setTimeout(() => { wipeArmed = 0; $("bdWipe").textContent = "CLEAR MY LOG ON THIS DEVICE"; }, 4000); $("bdWipe").textContent = "SURE? TAP AGAIN TO CLEAR IT"; return; }
   clearTimeout(wipeArmed); wipeArmed = 0; $("bdWipe").textContent = "CLEAR MY LOG ON THIS DEVICE";
   try { localStorage.removeItem(LOG_KEY); } catch (e) {}
+  writePending(readPending().filter(x => x.v || x.txt));
   idbClear().catch(() => {});                                    // the sighting photos go with the log
   log("YOUR LOG ON THIS DEVICE IS CLEARED \u00b7 THE PUBLIC BOARD KEEPS WHAT WAS FILED", "cy");
   openBoard();
@@ -8048,10 +8079,10 @@ function openBoard() {
     setTimeout(() => { if (!$("board").classList.contains("hide")) repOpen(id, true); }, 300);
   } else if (L.length && L[0].id && !L[0].note && Date.now() - L[0].t < 600000) bdNoteOpen(L[0].id);   // just landed: the pen is already out
   const pend = readPending().filter((x) => !x.v).length;
-  const note = !BOARD_TOKEN
-    ? '<div class="setStat">FILING WAITS FOR THE BOARD KEY \u00b7 ' + (pend ? pend + ' OF YOUR TRIPS ARE KEPT HERE AND GO UP WHEN IT LANDS' : 'YOUR TRIPS ARE KEPT UNTIL THEN') + '</div>'
-    : boardDead ? '<div class="setStat">THE BOARD KEY IS DEAD OR THROTTLED (' + boardDead + ') \u00b7 ' + (pend ? pend + ' OF YOURS ARE KEPT HERE' : 'NOTHING OF YOURS IS WAITING') + '</div>'
-    : (pend ? '<div class="setStat">' + pend + ' OF YOURS STILL TO FILE \u00b7 THE BOARD CATCHES UP WITHIN A FEW MINUTES</div>' : "");
+  const note = !BOARD_HOME
+    ? '<div class="setStat">' + esc(tx("BOARD READ ONLY · NEW TRIPS STAY ON THIS DEVICE")) + '</div>'
+    : boardDead ? '<div class="setStat">BOARD UNAVAILABLE · ' + pend + ' WAITING ON THIS DEVICE</div>'
+    : (pend ? '<div class="setStat">' + pend + ' WAITING TO SYNC</div>' : "");
   $("bdAll").innerHTML = note + '<div class="setStat">LOADING\u2026</div>';
   const readBoard = () => fetch(BOARD_API, { headers: { "Accept": "application/vnd.github.raw+json" }, cache: "no-store" })
     .then((r) => { if (!r.ok) throw 0; return r.json(); })
@@ -8113,7 +8144,7 @@ function openBoard() {
         const today = new Date().toISOString().slice(0, 10);
         h += '<div class="setStat">SEEN BY ' + v.total + ' DEVICE-DAY' + (v.total === 1 ? "" : "S") + ' ALL TOLD \u00b7 ' + ((v.days && v.days[today]) || 0) + ' TODAY (ONE COUNT PER DEVICE PER DAY, PLUS THE LANGUAGE THE CONSOLE WAS SET TO)</div>';
       }
-      if (b && b.updated) h += '<div class="setStat">BOARD WRITTEN ' + bdWhen(Date.parse(b.updated)) + ' \u00b7 IT CATCHES UP A FEW MINUTES AFTER EACH TRIP</div>';
+      if (b && b.updated) h += '<div class="setStat">BOARD WRITTEN ' + bdWhen(Date.parse(b.updated)) + '</div>';
       $("bdAll").innerHTML = h;
     })
     .catch(() => { $("bdAll").innerHTML = note + '<div class="setStat">NO ANSWER FROM THE BOARD</div>'; });
@@ -8143,8 +8174,8 @@ const SETUP_CLAMP = {                                            // a bent code 
   vol: [0, 1], breath: [2, 8], spaceMul: [0.5, 2], flyby: [2, 25], originMul: [0.5, 3], diveMul: [0.5, 2], arrHold: [0, 40],
   nInt: [0.3, 1], nStretch: [0.5, 3], nRepeat: [1, 8], nWarn: [2, 15], pHold: [0.5, 5], bOrbit: [4, 30], bSites: [1, 8],
   bHold: [3, 25], bFly: [3, 15], mWpm: [5, 90], mInt: [0.1, 1], sysHold: [3, 20], shipSpd: [0.1, 10], shipN: [0.1, 1], lblBack: [0, 0.8], fleetN: [0, 6],
-  voiceVol: [0, 1], voiceRate: [0.6, 2], spin: [0, 1.6], deepA: [0, 0.4], skyA: [0, 0.6], cloudA: [0, 0.4], cloudSpd: [0, 2], bcnHold: [0, 10], finalZ: [2, 21], uTime: [1, 100000],
-  bridgeSec: [3, 30], bridgeVol: [0, 100], idleBack: [0, 600] };
+  voiceVol: [0, 1], voiceRate: [0.8, 1.6], spin: [0, 1.6], deepA: [0, 0.4], skyA: [0.1, 1], cloudA: [0, 0.4], cloudSpd: [0, 2], bcnHold: [0, 10], finalZ: [2, 21], uTime: [1, 100000],
+  bridgeSec: [3, 30], bridgeVol: [0, 100], idleBack: [0, 300] };
 const SETUP_ENUM = {
   detail: ["full", "medium", "quick", "rapid", "direct"], bTrig: ["full", "sites", "film", "off"], nShot: ["random", "nutmeg", "tewa", "fig"],
   motion: ["full", "auto"], ret: ["flight", "always", "off"], cache: ["normal", "aggressive", "off"], earthSrc: ["photo", "procedural"],
@@ -8202,7 +8233,7 @@ function setupUnpack(code) {
   for (const p of c.slice(1).split("~")) {
     if (p.length < 2) continue;
     const head = p.slice(0, 2), rest = p.slice(2);
-    if (head === "zt") { const ll = rest.split("_"); if (ll.length === 2 && isFinite(+ll[0]) && isFinite(+ll[1])) { out.t = [+ll[0], +ll[1]]; any = true; } continue; }
+    if (head === "zt") { const ll = rest.split("_"); if (ll.length === 2 && ll.every(x => x.trim() && Number.isFinite(+x))) { out.t = [+ll[0], +ll[1]]; any = true; } continue; }
     if (head === "zd") { if (rest) { out.d = rest; any = true; } continue; }
     if (head === "zy") { const n = parseInt(rest, 36); if (isFinite(n)) { out.y = n; any = true; } continue; }
     if (head === "zl") { const n = parseInt(rest, 36); if (isFinite(n)) { out.l = n; any = true; } continue; }
@@ -8215,7 +8246,7 @@ function setupUnpack(code) {
   return any ? out : null;
 }
 function setupApply(o, quiet) {                                  // the factory decides every type, so a bent code cannot bend the console
-  if (!o || !o.s) return false;
+  if (!o || !o.s || typeof o.s !== "object" || Array.isArray(o.s)) return false;
   let n = 0;
   for (const k of Object.keys(o.s)) {
     if (!Object.prototype.hasOwnProperty.call(S_FACTORY, k)) continue;
@@ -8237,12 +8268,13 @@ function setupApply(o, quiet) {                                  // the factory 
     for (let i = 0; i < SETUP_SYS.length; i++) S.sysOn[SETUP_SYS[i]] = !!(o.y & (1 << i));
     n++;
   }
-  if (o.t && isFinite(+o.t[0]) && isFinite(+o.t[1]) && Math.abs(+o.t[0]) <= 90 && Math.abs(+o.t[1]) <= 180) {
+  if (Array.isArray(o.t) && o.t.length === 2 && o.t.every(Number.isFinite) && Math.abs(o.t[0]) <= 90 && Math.abs(o.t[1]) <= 180) {
     TARGET = { lat: +o.t[0], lon: +o.t[1], exact: true }; targetIsMine = false; precached = "";   // someone else's spot: used, never saved over yours
+    savedTarget = false; updateShareLink(); n++;
     const as = $("addrStatus"); if (as) as.textContent = "TARGET FROM A SHARED CODE: " + fmtLL(TARGET.lat, TARGET.lon) + " \u2014 NOT SAVED \u00b7 SET YOUR OWN SPOT";
   }
   applySystems(); applySky();
-  if (o.d) { const pick = [...SYSTEMS, ...MODES].find((x) => x.id === o.d); if (pick) selected = pick; }
+  if (o.d) { const pick = [...SYSTEMS, ...MODES].find((x) => x.id === o.d); if (pick) { selected = pick; n++; } }
   applyS(); applyScreen();
   if (typeof locBuild === "function") locBuild();
   if (!quiet) log("SETUP RECEIVED \u00b7 " + n + " SETTINGS RETUNED", "cy");
@@ -8253,21 +8285,22 @@ function shareLink() { return publicLink() + (selected && selected.id ? "?s=" + 
 function cardLink() { return shareLink().replace(/^https?:\/\//, "").replace(/\/$/, ""); }   // lower case: the path and ?s= are case-sensitive, people retype what they see
 const SHARE_TEXT = "CE-5 Beacon: a free retro console for inviting a close encounter. Pick a system, press START, ride the route to your own roof.";
 $("bFresh").onclick = () => { sfx("cover"); freshCopy(); };
-$("bSetupGet").onclick = () => {
+$("bSetupGet").onclick = async () => {
   sfx("key");
   const code = setupPack();
   if (!code) { $("setupStat").textContent = "COULD NOT READ THE CONSOLE"; return; }
   const link = location.href.split("#")[0].split("?")[0] + "?c=" + code;
   $("setupIn").value = code;
-  try { navigator.clipboard.writeText(link); $("setupStat").textContent = "LINK COPIED \u00b7 " + code.length + " CHARACTERS \u00b7 SEND IT TO ANYONE"; }
+  try { await navigator.clipboard.writeText(link); $("setupStat").textContent = "LINK COPIED \u00b7 " + code.length + " CHARACTERS \u00b7 SEND IT TO ANYONE"; }
   catch (e) { $("setupStat").textContent = "CODE IS IN THE BOX \u00b7 COPY IT BY HAND"; }
   log("SETUP PACKED \u00b7 " + code.length + " CHARACTERS", "cy");
 };
 $("bSetupUse").onclick = () => {
   sfx("key");
   const o = setupUnpack($("setupIn").value || "");
+  finishAutoSave();
   if (!o) { $("setupStat").textContent = "THAT CODE DID NOT READ \u2014 PASTE THE WHOLE THING"; return; }
-  if (setupApply(o)) { $("setupStat").textContent = "CONSOLE RETUNED \u00b7 TAP SAVE TO KEEP IT ON THIS DEVICE"; saveSettings(); }
+  if (setupApply(o)) { $("setupStat").textContent = "CONSOLE RETUNED \u00b7 TAP SAVE TO KEEP IT ON THIS DEVICE"; }
   else $("setupStat").textContent = "THAT CODE HELD NOTHING THIS CONSOLE UNDERSTANDS";
 };
 document.querySelectorAll("#shareRow .shBtn").forEach((b) => (b.onclick = () => {
@@ -8428,9 +8461,9 @@ function loadDict() {
   if (uiLang === "en") { langDict = null; langDictFor = "en"; walkTranslate(); return; }
   if (langDictFor === uiLang && langDict) { walkTranslate(); return; }
   const want = uiLang;                                          // two quick switches: only the last one may land
-  fetch("lang/" + uiLang + ".json?v=11")
+  fetch("lang/" + uiLang + ".json?v=12")
     .then((r) => { if (!r.ok) throw 0; return r.json(); })
-    .then((d) => { if (uiLang !== want) return; langDict = d; langDictFor = want; walkTranslate(); })
+    .then((d) => { if (uiLang !== want) return; langDict = d; langDictFor = want; walkTranslate(); ntRender(); })
     .catch(() => { if (uiLang !== want) return; langDict = null; walkTranslate(); });
 }
 function applyLang() {
@@ -8522,23 +8555,41 @@ $("privPick").addEventListener("click", (e) => { if (e.target === $("privPick"))
 $("bLogClose").onclick = () => { sfx("cover"); $("logPick").classList.add("hide"); };
 $("logPick").addEventListener("click", (e) => { if (e.target === $("logPick")) $("logPick").classList.add("hide"); });
 let autoSaveT = 0;
+function validSpot(p) {
+  return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
+}
+function writeSettings() {
+  clearTimeout(autoSaveT); autoSaveT = 0;
+  const d = { S, sel: selected.id };
+  let previous;
+  try { previous = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+  const spot = targetIsMine ? TARGET : previous && previous.target;
+  if (validSpot(spot)) d.target = { lat: spot.lat, lon: spot.lon };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+}
+function finishAutoSave() {
+  if (!autoSaveT) return;
+  try { writeSettings(); } catch (e) { $("saveStat").textContent = tx("STORAGE UNAVAILABLE"); }
+}
+window.addEventListener("pagehide", finishAutoSave);
+document.addEventListener("visibilitychange", () => { if (document.hidden) finishAutoSave(); });
 function autoSave() {                                            // every change keeps itself: no one loses their setup
   clearTimeout(autoSaveT);
-  autoSaveT = setTimeout(() => {
-    try {
-      const d = { S, sel: selected.id };
-      if (targetIsMine) d.target = { lat: TARGET.lat, lon: TARGET.lon };  // never persist a spot that arrived in someone else's link
-      const prev = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-      if (!targetIsMine && prev && prev.target) d.target = prev.target;   // and never lose the one you did set
-      localStorage.setItem(SAVE_KEY, JSON.stringify(d));
-    } catch (e) {}
-  }, 400);
+  autoSaveT = setTimeout(finishAutoSave, 400);
 }
 for (const cid of ["setCard", "sysCard"]) {
-  $(cid).addEventListener("change", autoSave);
-  $(cid).addEventListener("input", autoSave);
+  const changed = e => { if (e.target.id !== "setupIn" && e.target.id !== "addrIn") autoSave(); };
+  $(cid).addEventListener("change", changed);
+  $(cid).addEventListener("input", changed);
 }
-$("bIdea").onclick = () => { ideaBuild(); $("ideaStat").textContent = ""; $("ideaPick").classList.remove("hide"); };
+$("bIdea").onclick = () => {
+  ideaBuild();
+  $("bIdeaSend").textContent = tx(BOARD_HOME ? "SEND IT UP" : "SAVE DRAFT");
+  $("ideaRules").hidden = !BOARD_HOME;
+  $("ideaStat").textContent = BOARD_HOME ? "" : tx("BOARD READ ONLY · NEW TRIPS STAY ON THIS DEVICE");
+  try { if (!$("ideaTxt").value) $("ideaTxt").value = localStorage.getItem("ce5.idea.draft") || ""; } catch (e) {}
+  $("ideaPick").classList.remove("hide");
+};
 $("bIdeaClose").onclick = () => $("ideaPick").classList.add("hide");
 $("bIdeaMsg").onclick = () => {                                  // the greeting people kept typing into the ideas box
   sfx("key");
@@ -8563,8 +8614,16 @@ function ideaQuota() {                                           // today's coun
   return (d && d.day === today && typeof d.n === "number") ? d : { day: today, n: 0 };
 }
 $("bIdeaSend").onclick = () => {
-  const txt = ideaClean($("ideaTxt").value);
-  if (txt.length < 3) { $("ideaStat").textContent = tx("SAY A LITTLE MORE FIRST"); return; }
+  const txt = BOARD_HOME ? ideaClean($("ideaTxt").value) : $("ideaTxt").value;
+  if (BOARD_HOME && txt.length < 3) { $("ideaStat").textContent = tx("SAY A LITTLE MORE FIRST"); return; }
+  if (!BOARD_HOME) {
+    try {
+      if (txt.trim()) localStorage.setItem("ce5.idea.draft", txt);
+      else localStorage.removeItem("ce5.idea.draft");
+      $("ideaStat").textContent = tx("DRAFT SAVED ON THIS DEVICE");
+    } catch (e) { $("ideaStat").textContent = tx("STORAGE UNAVAILABLE"); }
+    return;
+  }
   if (txt === ideaLastTxt) { $("ideaStat").textContent = tx("YOU JUST SENT THAT ONE"); return; }
   if (Date.now() - ideaLastAt < IDEA_GAP) { $("ideaStat").textContent = tx("ONE IDEA EVERY 90 SECONDS · WAIT A MOMENT"); return; }
   const q = ideaQuota();
@@ -8573,10 +8632,11 @@ $("bIdeaSend").onclick = () => {
   ideaLastAt = Date.now(); ideaLastTxt = txt;
   const P = readPending();
   P.push({ id: (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-i"), n: callsign, txt }); while (P.length > 50) P.shift();
-  try { localStorage.setItem(PEND_KEY, JSON.stringify(P)); } catch (e) {}
+  writePending(P);
+  try { localStorage.removeItem("ce5.idea.draft"); } catch (e) {}
   flushPending(); $("ideaTxt").value = "";
-  $("ideaStat").textContent = tx("SENT · IT LANDS ON THE PUBLIC BOARD WITHIN A FEW MINUTES") + " · " + (IDEA_MAX_DAY - ideaQuota().n) + " " + tx("LEFT TODAY");
-  log("IDEA FILED · THANK YOU, " + callsign, "cy");
+  $("ideaStat").textContent = tx("QUEUED FOR THE BOARD");
+
 };
 $("bBoard").onclick = openBoard;
 $("bBoardClose").onclick = () => { sfx("cover"); $("board").classList.add("hide"); };
@@ -8675,31 +8735,31 @@ if (S.opening && !reduced && !/[?&]noopen/.test(location.search) && phase === "c
 let savedTarget = false;
 function saveSettings() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ S, target: { lat: TARGET.lat, lon: TARGET.lon }, sel: selected.id }));
-    $("saveStat").textContent = "SAVED ON THIS DEVICE · SETTINGS + TARGET + DEPARTURE · " + new Date().toLocaleTimeString();
+    writeSettings();
+    $("saveStat").textContent = "SAVED ON THIS DEVICE · SETTINGS + DEPARTURE" + (targetIsMine ? " + TARGET" : "") + " · " + new Date().toLocaleTimeString();
     log("SETTINGS SAVED ON THIS DEVICE", "cy");
-  } catch (e) { $("saveStat").textContent = "COULD NOT SAVE — STORAGE IS BLOCKED IN THIS BROWSER"; }
+    return true;
+  } catch (e) { $("saveStat").textContent = tx("STORAGE UNAVAILABLE"); return false; }
 }
 async function freshCopy() {                                     // the newest build, without hunting through browser tabs
   $("saveStat").textContent = "FETCHING THE NEWEST BUILD…";
-  log("CLEARING THE CACHE · YOUR SETTINGS STAY", "cy");
+  // The worker updates its versioned shell. Other apps and reminders share this origin.
+  const u = new URL(location.href);
+  u.searchParams.set("fresh", String(Date.now()));
   try {
-    if (window.caches && caches.keys) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
+    if (!navigator.onLine) throw new Error("offline");
+    const probe = await fetch(publicLink(), {cache:"no-store", headers:{"X-CE5-Refresh":"1"}});
+    if (!probe.ok || !(await probe.text()).includes('id="bEngage"')) throw new Error("offline");
+    if (navigator.serviceWorker) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.scope === new URL("./", location.href).href) await reg.update();
     }
-  } catch (e) {}
-  try {
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister()));
-    }
-  } catch (e) {}
-  const u = location.href.split("#")[0].replace(/[?&]fresh=\d+/, "");
-  location.replace(u + (u.indexOf("?") < 0 ? "?" : "&") + "fresh=" + (performance.now() | 0));
+    finishAutoSave();
+    location.replace(u.href);
+  } catch (e) { $("saveStat").textContent = "UPDATE UNAVAILABLE · CURRENT COPY KEPT"; }
 }
 function resetSettings() {
-  clearTimeout(autoSaveT);                                        // a queued save must not write the old console back
+  clearTimeout(autoSaveT); autoSaveT = 0;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   for (const k of Object.keys(S_FACTORY)) S[k] = JSON.parse(JSON.stringify(S_FACTORY[k]));
   applySystems(); applySky(); applyS(); applyScreen(); applyMute();
@@ -8709,8 +8769,20 @@ function resetSettings() {
 function loadSettings() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
-  if (!d || !d.S) return false;
-  for (const k of Object.keys(S)) if (k in d.S && typeof d.S[k] === typeof S[k]) S[k] = d.S[k];
+  if (!d || !d.S || typeof d.S !== "object" || Array.isArray(d.S)) return false;
+  for (const k of Object.keys(S_FACTORY)) {
+    const value = d.S[k], base = S_FACTORY[k];
+    if (typeof value !== typeof base) continue;
+    if (typeof base === "object") {
+      if (value && !Array.isArray(value)) {
+        S[k] = {...base};
+        for (const name of Object.keys(base)) if (typeof value[name] === "boolean") S[k][name] = value[name];
+      }
+    } else if (typeof base === "number") {
+      const limits = SETUP_CLAMP[k];
+      if (Number.isFinite(value) && (!limits || (value >= limits[0] && value <= limits[1]))) S[k] = value;
+    } else if (!SETUP_ENUM[k] || SETUP_ENUM[k].includes(value)) S[k] = value;
+  }
   if (!S.loreBy || typeof S.loreBy !== "object") S.loreBy = JSON.parse(JSON.stringify(S_FACTORY.loreBy));
   if (!S.face) S.face = "both";
   if (S.bridgeSec === undefined) { S.bridge = false; S.bridgeSec = 8; S.bridgeSnd = "hum"; S.bridgeVol = 30; }
@@ -8726,8 +8798,8 @@ function loadSettings() {
   if (S.pyr === undefined) S.pyr = true;
   if (S.terran === undefined) S.terran = true;                  // saves from before the switch                        // saves from before the pyramids stood
   if (S.idleBack === undefined) S.idleBack = 60;                // saves from before the chart came back on its own   // off until you tick it (his call, 09-02); older saves take the new defaults                  // saves from before the bridge existed   // older saves: every voice on
-  if (d.target && !hashLL && isFinite(+d.target.lat) && isFinite(+d.target.lon)) {
-    TARGET = { lat: +d.target.lat, lon: +d.target.lon, exact: true }; savedTarget = true;
+  if (validSpot(d.target) && !hashLL) {
+    TARGET = { lat: d.target.lat, lon: d.target.lon, exact: true }; savedTarget = targetIsMine = true;
   }
   applySystems(); applySky();
   if (d.sel) { const s = [...SYSTEMS, ...MODES].find((x) => x.id === d.sel); if (s) selected = s; }
@@ -8781,7 +8853,7 @@ function applyS() {                                             // push S into e
   try { if (masterG && ac) { const gv = S.vol === undefined ? 0.7 : S.vol; masterG.gain.cancelScheduledValues(ac.currentTime); masterG.gain.setValueAtTime(gv, ac.currentTime); } } catch (e) {}   // the graph was built from factory defaults before the save was read
   if (!S.amb && typeof ambStop === "function") ambStop();        // the pad started before we knew he had turned it off
 }
-$("bSave").onclick = () => { saveSettings(); $("settings").classList.add("hide"); };   // save and the pane closes
+$("bSave").onclick = () => { if (saveSettings()) $("settings").classList.add("hide"); };
 $("bDefaults").onclick = saveSettings;                                                 // save and stay: from now on it opens this way
 $("bReset").onclick = resetSettings;
 $("setCard").addEventListener("contextmenu", (e) => e.preventDefault());   // no long-press menu on the sliders
@@ -9584,7 +9656,15 @@ function ntCloudAt(cl, t) {                                      // the forecast
   if (i < 0 || i >= cl.cc.length || cl.cc[i] === null) return null;
   return { cc: cl.cc[i], pp: cl.pp[i] || 0, t: cl.t0 + i * 3600000 };
 }
-function ntSaved() { try { const c = JSON.parse(localStorage.getItem(NT_KEY) || "null"); return c && Array.isArray(c.cc) && Array.isArray(c.pp) ? c : null; } catch (e) { return null; } }
+function ntSaved() {
+  try {
+    const c = JSON.parse(localStorage.getItem(NT_KEY) || "null");
+    const pct = v => v === null || (Number.isFinite(v) && v >= 0 && v <= 100);
+    return c && Number.isFinite(c.t0) && Number.isFinite(c.at) && c.at <= Date.now() &&
+      Array.isArray(c.cc) && Array.isArray(c.pp) && c.cc.length && c.cc.length === c.pp.length &&
+      c.cc.every(pct) && c.pp.every(pct) ? c : null;
+  } catch (e) { return null; }
+}
 /* v92: the good-night reminder (see sw.js). Only Chrome on Android, installed, can check in the background without a server. */
 const REM_KEY = "ce5.remind.v1";
 function remOn() { try { return !!localStorage.getItem(REM_KEY); } catch (e) { return false; } }
@@ -9623,10 +9703,11 @@ async function remToggle() {
 $("bNtRemind").onclick = () => { sfx("key"); remToggle(); };
 remShow();
 function ntFetch() {                                             // the one thing that leaves: the spot to a tenth of a degree, asked of Open-Meteo, only with the card open
+  const my = ++ntReq;
   const [la, lo] = ntSpotR(), saved = ntSaved(), same = saved && saved.la === la && saved.lo === lo;
   if (same && Date.now() - saved.at < 3600000) { ntCl = saved; ntState = "ok"; return ntRender(); }
   ntCl = same ? saved : null; ntState = "ask"; ntRender();
-  const my = ++ntReq, ac = typeof AbortController === "function" ? new AbortController() : null;
+  const ac = typeof AbortController === "function" ? new AbortController() : null;
   const stop = setTimeout(() => { if (ac) ac.abort(); }, 9000);
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + la + "&longitude=" + lo +
     "&hourly=cloud_cover,precipitation_probability&timezone=GMT&timeformat=unixtime&past_days=1&forecast_days=3";
@@ -9634,7 +9715,9 @@ function ntFetch() {                                             // the one thin
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error("http " + r.status))))
     .then((j) => {
       const h = j && j.hourly, tt = h && h.time, cc = h && h.cloud_cover;
-      if (!Array.isArray(tt) || !Array.isArray(cc) || tt.length < 24 || cc.length !== tt.length || tt[1] - tt[0] !== 3600) throw new Error("shape");
+      if (my !== ntReq) return;
+      if (!Array.isArray(tt) || !Array.isArray(cc) || tt.length < 24 || cc.length !== tt.length ||
+          !tt.every((t, i) => Number.isFinite(t) && t === tt[0] + i * 3600)) throw new Error("shape");
       const pp = Array.isArray(h.precipitation_probability) ? h.precipitation_probability : [];
       const num = (v) => (typeof v === "number" && isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null);
       const c = { la, lo, at: Date.now(), t0: tt[0] * 1000, cc: cc.map(num), pp: tt.map((_, i) => num(pp[i]) || 0) };
@@ -9662,7 +9745,7 @@ function ntJudge(o, cl, now) {                                   // the best str
     const mOk = !ntUp(o, "moon", t) || o.lit < 0.25; if (mOk) moonOk++;
     const c = ntCloudAt(cl, t);
     if (c) { n++; sum += c.cc; rain = Math.max(rain, c.pp); if (!clear || c.cc < clear.cc) clear = c; }
-    if (mOk && (!c || (c.cc < 30 && c.pp < 50))) {
+    if (mOk && (!cl || (c && c.cc < 30 && c.pp < 50))) {
       if (!cur) cur = [was ? t : Math.max(a, dk[0] && dk[0] <= t ? dk[0] : t - NT_STEP), t];   // straight after dusk: from the dusk minute itself
       cur[1] = Math.min(b, t + NT_STEP, dk[1] || Infinity);                                   // and never past the dawn minute
     }
@@ -9670,6 +9753,8 @@ function ntJudge(o, cl, now) {                                   // the best str
     was = true;
   }
   done();
+  // A wholly unavailable forecast permits a Moon-only estimate. Gaps in a partial forecast never count as clear.
+  if (cl && !n) return ntJudge(o, null, now);
   if (best && best[1] - best[0] < 20 * 60000) best = null;
   return { lim, best, dark, moonOk, avg: n ? Math.round(sum / n) : null, clear, rain, known: n > 0 };
 }
@@ -9716,6 +9801,171 @@ function ntDraw(o, j, now) {                                     // sunset to su
   }
   if (now >= x0 && now <= x1) { const x = X(now); g.fillStyle = "#ffc46b"; g.fillRect(x - 0.75, 0, 1.5, CY + CH + 4); }
 }
+// J2000 catalog subset from Dev-Fun/data/megastructure_candidates.json. Names and positions only.
+const NT_CATALOG = [
+  ["Boyajian's Star (Tabby's Star)", 20.104292, 44.456886],
+  ["Hephaistos Candidate A", 12.753595, -26.867577],
+  ["Hephaistos Candidate B", 3.934392, -40.530145],
+  ["Hephaistos Candidate C", 4.934179, -74.170599],
+  ["Hephaistos Candidate D", 23.464249, 5.107262],
+  ["Hephaistos Candidate E", 4.035499, -10.911313],
+  ["Hephaistos Candidate F", 5.229587, -25.186525],
+  ["Hephaistos Candidate G", 23.592344, -0.073612],
+  ["Hephaistos Candidate H", 23.60074, -9.333443],
+  ["Hephaistos Candidate I", 9.665089, 7.007741],
+  ["Hephaistos Candidate J", 8.537939, 14.705155],
+  ["HD 139139 (the Random Transiter)", 15.618393, -19.142523],
+  ["KIC 6606183", 19.45612, 42.088107],
+  ["KIC 9834255", 19.548831, 46.61806],
+  ["EPIC 204278916", 16.035438, -22.963023],
+  ["TIC 400799224", 11.166157, -66.754183],
+  ["ASASSN-21js", 11.786602, -62.176894],
+  ["ASASSN-24fw", 7.088605, 6.205425]
+];
+const NT_STUDY_LABELS = {
+  en: ["RESEARCH STARS", "HIGHEST TONIGHT", "Estimates for 18 objects. None is a confirmed technosignature. The violet path shows time above the horizon."],
+  es: ["ESTRELLAS EN ESTUDIO", "ALTURA MÁXIMA", "18 objetos sin tecnofirmas confirmadas. La curva violeta muestra el recorrido sobre el horizonte."],
+  fr: ["ÉTOILES ÉTUDIÉES", "HAUTEUR MAXIMALE", "18 objets sans technosignature confirmée. La courbe violette indique le trajet au-dessus de l’horizon."],
+  de: ["FORSCHUNGSZIELE", "HÖCHSTSTAND", "18 Objekte ohne bestätigte Technosignatur. Die violette Bahn zeigt den Verlauf über dem Horizont."],
+  pt: ["ESTRELAS EM ESTUDO", "ALTURA MÁXIMA", "18 objetos sem tecnossinais confirmados. A curva violeta mostra a trajetória acima do horizonte."],
+  ru: ["ИССЛЕДУЕМЫЕ ЗВЁЗДЫ", "МАКСИМАЛЬНАЯ ВЫСОТА", "18 объектов без подтверждённых техносигнатур. Фиолетовая линия показывает путь над горизонтом."],
+  ja: ["研究対象の星", "最高高度", "18天体。人工的な兆候は確認されていません。紫の線は地平線より上の軌道です。"],
+  zh: ["研究中的恒星", "最高仰角", "18个天体均未确认有技术活动迹象。紫线显示地平线以上的轨迹。"],
+  hi: ["अध्ययन के तारे", "अधिकतम ऊँचाई", "18 खगोलीय पिंडों में किसी पर तकनीक के संकेत की पुष्टि नहीं हुई है। बैंगनी रेखा क्षितिज के ऊपर का रास्ता दिखाती है।"],
+  ar: ["نجوم قيد الدراسة", "أعلى ارتفاع", "١٨ جرماً بلا بصمات تقنية مؤكدة. الخط البنفسجي يوضح المسار فوق الأفق."]
+};
+for (const [i, row] of NT_CATALOG.entries()) $("ntObject").add(new Option(row[0], String(i)));
+let ntTrack = null;
+function ntStudyDraw(o, t) {
+  const [title, peak, note] = NT_STUDY_LABELS[uiLang] || NT_STUDY_LABELS.en;
+  $("ntStudyTitle").textContent = title + " · " + NT_CATALOG.length;
+  if (!$("ntStudy").open) return;
+  const row = NT_CATALOG[$("ntObject").selectedIndex];
+  const [name, ra, dec] = row;
+  const point = at => ({at, ...skyAltAz(ra, dec, o.lat, o.lon, at)});
+  if (!ntTrack || ntTrack.row !== row || ntTrack.o !== o) {
+    const path = [];
+    for (let at = o.from; at < o.to; at += NT_STEP) path.push(point(at));
+    path.push(point(o.to));
+    const high = path.reduce((a,b) => a.alt > b.alt ? a : b);
+    ntTrack = {row, o, path, high};
+  }
+  const q = point(t), {path, high} = ntTrack;
+  const alt = a => (a >= 0 ? "↑" : "↓") + Math.abs(a).toFixed(1) + "°";
+  $("ntBearing").textContent = name + " · " + compass8(q.az) + " " + Math.round(q.az) % 360 + "° · " + alt(q.alt);
+  $("ntPeak").textContent = peak + " · " + ntHM(high.at) + " · " + alt(high.alt);
+  $("ntCaveat").textContent = note;
+  const g = $("ntDome").getContext("2d");
+  g.save(); g.setTransform(2,0,0,2,160,160); g.strokeStyle = "#e8acff"; g.lineWidth = 1.5;
+  const xy = p => { const r = 65 * (1 - p.alt / 90), a = p.az * Math.PI / 180; return [-r*Math.sin(a), -r*Math.cos(a)]; };
+  g.beginPath(); let drawing = false;
+  for (const p of path) {
+    if (p.alt < 0) { drawing = false; continue; }
+    if (drawing) g.lineTo(...xy(p)); else g.moveTo(...xy(p));
+    drawing = true;
+  }
+  g.stroke();
+  if (q.alt >= 0) {
+    g.beginPath(); g.arc(...xy(q), 4, 0, 2*Math.PI); g.fillStyle = "#311945"; g.fill(); g.stroke();
+  }
+  g.restore();
+}
+// Preview only. Moving the clock never changes a real session, GPS or the device time.
+let ntPickTime = null, ntPreview = null;
+function ntDomeDraw(stars, lights) {
+  const g = $("ntDome").getContext("2d");
+  g.setTransform(2, 0, 0, 2, 160, 160);
+  g.clearRect(-80, -80, 160, 160);
+  const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); };
+  const pos = (az, alt) => {
+    const a = az * Math.PI / 180, r = 65 * (1 - alt / 90);
+    return [-r * Math.sin(a), -r * Math.cos(a)]; // looking up, east at left
+  };
+  const grad = g.createRadialGradient(0, 0, 0, 0, 0, 65);
+  grad.addColorStop(0, "#102532"); grad.addColorStop(1, "#050b12");
+  dot(0, 0, 65); g.fillStyle = grad; g.fill();
+  g.lineWidth = 0.7;
+  for (const r of [65, 43.33, 21.67]) {
+    g.strokeStyle = r === 65 ? "#6894a4" : "#294658"; dot(0, 0, r); g.stroke();
+  }
+  g.beginPath(); g.moveTo(0, -65); g.lineTo(0, 65); g.moveTo(-65, 0); g.lineTo(65, 0); g.stroke();
+  g.font = "bold 10px monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#a2bdc8";
+  for (const [s, x, y] of [["N",0,-73],["E",-73,0],["S",0,74],["W",73,0]]) g.fillText(s,x,y);
+  for (const q of lights) {
+    dot(...pos(q.az, q.el), q.kind === "moon" ? 4 : q.kind === "planet" ? 2.3 : 1.2);
+    g.fillStyle = q.kind === "star" ? "#8d9fab" : "#ffc46b"; g.fill();
+  }
+  stars.forEach(({az, alt}, i) => {
+    const [x,y] = pos(az, alt);
+    dot(x,y,i < 3 ? 7 : 2); g.fillStyle = i < 3 ? "#87e7ff" : "#487b91"; g.fill();
+    if (i < 3) { g.fillStyle = "#071320"; g.fillText(String(i+1), x, y+0.5); }
+  });
+}
+function ntFinderRender(o, j, now) {
+  ntPreview = {o, j, now};
+  const range = $("ntTime"), start = o.from, end = o.to;
+  const auto = j.best ? (j.best[0] + j.best[1]) / 2 : Math.max(now, o.lowT || start);
+  const t = Math.min(end, Math.max(start, ntPickTime === null ? auto : ntPickTime));
+  range.max = Math.ceil((end - start) / NT_STEP);
+  range.value = Math.round((t - start) / NT_STEP);
+  $("ntLabel").textContent = tx("SKY PREVIEW");
+  const clock = new Date(t).toLocaleString(uiLang, {weekday:"short", hour:"2-digit", minute:"2-digit"});
+  $("ntClock").textContent = clock;
+  range.setAttribute("aria-valuetext", clock);
+  $("ntReset").textContent = tx(j.best ? "BEST WINDOW" : "RESET");
+  const c = ntCloudAt(ntCl, t);
+  $("ntWeather").textContent = c ? tx("CLOUDS") + " " + c.cc + "%" : tx("CLOUDS UNKNOWN");
+  ntDraw(o,j,now);
+  const cv = $("ntChart"), g = cv.getContext("2d");
+  const x = (t - start + 3600000) / (end - start + 7200000) * cv.clientWidth;
+  g.fillStyle = "#87e7ff"; g.fillRect(x-1, 1, 2, 108); g.fillRect(x-4, 1, 8, 4);
+  const stars = SYSTEMS.map(s => ({s, ...skyAltAz(s.ra, s.dec, o.lat, o.lon, t)}))
+    .filter(q => q.alt > 0).sort((a,b) => b.alt - a.alt);
+  const lights = skyBright(t, null, o.lat, o.lon);
+  ntDomeDraw(stars, lights.list);
+  ntStudyDraw(o,t);
+  const list = $("ntTargets");
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset.star : null;
+  list.replaceChildren();
+  stars.slice(0,3).forEach(({s, az, alt}, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.star = s.id; b.disabled = phase !== "chart" || roomFollow();
+    const n = document.createElement("b"), detail = document.createElement("span");
+    n.textContent = String(i + 1); detail.textContent = compass8(az) + " " + Math.round(az) % 360 + "° · ↑" + Math.round(alt) + "°";
+    b.append(n, s.name, detail);
+    b.onclick = () => {
+      if (phase !== "chart" || roomFollow() || !SYSTEMS.includes(s)) return;
+      nightClose(); pickDeparture(s, false); $("bNight").focus({preventScroll:true});
+    };
+    list.append(b);
+    if (focused === s.id) b.focus({preventScroll:true});
+  });
+  if (!stars.length) list.textContent = tx("NO TARGETS ABOVE THE HORIZON");
+  $("ntHint").textContent = lights.sunEl > -0.833 ? tx("DAYLIGHT") :
+    stars.length && phase === "chart" && !roomFollow() ? tx("TAP A TARGET TO SELECT IT") : "";
+  $("ntLights").textContent = lights.list.filter(q => q.kind !== "star")
+    .map(q => tx(q.name) + " " + compass8(q.az) + " ↑" + q.el + "°").join(" · ");
+}
+$("ntTime").oninput = () => {
+  const {o,j,now} = ntPreview;
+  ntPickTime = o.from + Number($("ntTime").value) * NT_STEP;
+  ntFinderRender(o,j,now);
+};
+$("ntReset").onclick = () => { ntPickTime = null; ntRender(); };
+$("ntStudy").ontoggle = $("ntObject").onchange = () => {
+  if (ntPreview) ntFinderRender(ntPreview.o, ntPreview.j, ntPreview.now);
+};
+$("ntPeak").onclick = () => {
+  if (!ntTrack) return;
+  ntPickTime = ntTrack.high.at;
+  ntFinderRender(ntPreview.o, ntPreview.j, ntPreview.now);
+};
+$("ntChart").onclick = e => {
+  const {o,j,now} = ntPreview, rect = e.currentTarget.getBoundingClientRect();
+  ntPickTime = o.from - 3600000 + (e.clientX - rect.left) / rect.width * (o.to - o.from + 7200000);
+  ntFinderRender(o,j,now);
+};
 function ntRender(nowIn) {
   if ($("nightPick").classList.contains("hide")) return;
   const now = nowIn || Date.now(), o = ntTonight(TARGET.lat, TARGET.lon, now), j = ntJudge(o, ntCl, now);
@@ -9739,7 +9989,7 @@ function ntRender(nowIn) {
   put("ntvBest", j.best ? span(j.best) + " · " + tx(j.known ? "DARK, THE MOON DOWN OR THIN, AND CLEAR" : "DARK AND THE MOON DOWN OR THIN · CLOUDS UNKNOWN") : tx("NONE TONIGHT"));
   let v, good = false;
   if (o.polar === "day") v = tx("THE SUN STAYS UP TONIGHT AT THIS LATITUDE");
-  else if (j.known && j.avg >= 75) v = txf("CLOUDED OUT TONIGHT · {a}% CLOUD THROUGH THE DARK HOURS", { a: j.avg });
+  else if (!j.best && j.known && j.avg >= 75) v = txf("CLOUDED OUT TONIGHT · {a}% CLOUD THROUGH THE DARK HOURS", { a: j.avg });
   else if (j.best) {
     good = true;
     v = j.best[0] <= now + NT_STEP ? txf("GOOD RIGHT NOW · UNTIL {a}", { a: ntHM(j.best[1]) })
@@ -9759,16 +10009,18 @@ function ntRender(nowIn) {
     : ntState === "ok" && ntCl ? txf("CLOUD FORECAST FROM {t} · YOUR SPOT WAS SENT ROUNDED TO ABOUT 10 KM · THE SUN AND MOON ARE WORKED OUT ON THIS PHONE", { t: when(ntCl.at) })
     : ntState === "old" && ntCl ? txf("NO CONNECTION · CLOUDS FROM THE FORECAST SAVED AT {t}", { t: when(ntCl.at) })
     : tx("NO CLOUD FORECAST RIGHT NOW · THE SUN AND MOON TIMES WORK OFFLINE"));
-  ntDraw(o, j, now);
+  ntFinderRender(o, j, now);
 }
 function nightOpen() {
   sfx("cover"); $("settings").classList.add("hide"); $("info").classList.add("hide");
-  ntGpsWhy = ""; $("nightPick").classList.remove("hide"); ntFetch();
+  ntPickTime = null;
+  ntGpsWhy = ""; $("nightPick").classList.remove("hide"); $("nightCard").scrollTop = 0; ntFetch();
   clearInterval(ntTick);
   ntTick = setInterval(() => { if ($("nightPick").classList.contains("hide")) { clearInterval(ntTick); ntTick = 0; } else ntRender(); }, 60000);   // the NOW line walks
 }
 function nightClose() {
   if ($("nightPick").classList.contains("hide")) return;
+  ++ntReq;
   sfx("cover"); $("nightPick").classList.add("hide"); clearInterval(ntTick); ntTick = 0;
 }
 $("bNight").onclick = nightOpen;
@@ -9837,7 +10089,7 @@ const RV_T = [
 ];
 const RV_KEY = "ce5.rv.v1";
 let rv = { step: 0 }, rvCool = 0;
-function rvRead() { try { return JSON.parse(localStorage.getItem(RV_KEY) || "[]") || []; } catch (e) { return []; } }
+function rvRead() { return storedList(RV_KEY).filter(r => Number.isFinite(r.hit) && r.hit >= 0 && r.hit <= 1); }
 function rvRand(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 /* v90: a group session. The link carries a seed and how many targets the pool had then (so a later, larger pool cannot
    change it), never the target. Every phone with the link runs the same seeded draw: same target, decoys and tasking number. */
@@ -10164,7 +10416,7 @@ if (S.glDef !== 2) { S.gl = true; S.glDef = 2; }
 if (S.rndDef !== 1) { S.shipRnd = true; S.rndDef = 1; }
 if (S.routeDef !== 1) { S.polaris = false; S.moon = false; S.jwst = false; S.hubble = false; S.voyager = false; S.iss = false; S.starlink = false; S.starman = false; S.sun = true; S.routeDef = 1; }   // 09-04: the journey goes through Sol alone by default (his ask); once for saved setups   // 09-04: RANDOM ship speeds are the default (his ask); saved setups come along once                // 09-04: the WebGL Earth is the default now (his tablet verdict); saves from the test week come along once, then the switch is theirs
 const sysParam = (location.search.match(/[?&]s=([a-z0-9]+)/) || [])[1];   // a shared card opens on its own system (09-04)
-if (sysParam) { const so = SYSTEMS.find((x) => x.id === sysParam); if (so) { try { pickDeparture(so, true); } catch (e) {} } }
+if (sysParam) { const so = [...SYSTEMS, ...MODES].find((x) => x.id === sysParam); if (so) { try { pickDeparture(so, true); } catch (e) {} } }
 const setupParam = (location.search.match(/[?&]c=([^&#]+)/) || [])[1];   // a whole tuning, handed over in a link
 let setupCame = 0;
 if (setupParam) { const o = setupUnpack(setupParam); if (o) setupCame = setupApply(o, true) ? 1 : 0; }

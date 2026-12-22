@@ -1,1 +1,9 @@
 cc-handoff/
+/*.pre-*.html
+/*.pre-*.css
+/*.pre-*.js
+/*.pre-*.json
+/*.pre-*.md
+relay/.dev.vars*
+relay/.env*
+relay/.wrangler/

@@ -37,6 +37,7 @@
 <body>
 <main>
   <header>
+    <a href="./" style="color:var(--green)">‹ BACK TO BEACON</a>
     <h1>CE-5 BEACON LOGBOOK</h1>
     <div class="sub" id="upd">READING THE BOARD...</div>
   </header>
@@ -89,12 +90,12 @@ fetch("https://raw.githubusercontent.com/pizzy00/ce5-board/main/board.json?t=" +
   $("langs").innerHTML = rows(Object.entries(L).sort((a, c) => c[1] - a[1]).map((x) => [LANG[x[0]] || esc(x[0]), x[1]]));
   const I = b.ideas || [];
   $("ideas").innerHTML = rows(I.slice(-8).reverse().map((x) => [esc(x.n || "") + ": " + esc(x.txt || ""), x.t ? ago(x.t) : ""]));
-  $("upd").textContent = "BOARD UPDATED " + (b.updated ? new Date(b.updated).toLocaleString() : "?") + " · THE BOARD REFRESHES A FEW MINUTES AFTER EACH VISIT";
+  $("upd").textContent = "BOARD UPDATED " + (b.updated ? new Date(b.updated).toLocaleString() : "?") + "";
   if (b.updated) {
     const hrs = (Date.now() - Date.parse(b.updated)) / 36e5;
     if (hrs > 48) {
       const stEl = $("stale"); stEl.style.display = "block";
-      stEl.textContent = "NOTICE: THE BOARD HAS NOT UPDATED IN " + Math.round(hrs / 24) + " DAYS. IF NEW VISITS ARE NOT LANDING, CHECK THE BOARD TOKEN.";
+      stEl.textContent = "NOTICE: THE BOARD HAS NOT UPDATED IN " + Math.round(hrs / 24) + " DAYS. RECENT COUNTS MAY BE INCOMPLETE.";
     }
   }
 }).catch(() => { $("upd").textContent = "COULD NOT READ THE BOARD. CHECK THE CONNECTION AND RELOAD."; });
