@@ -8251,7 +8251,7 @@ function voiceSay(name, onEnd) {                                 // muted means 
   voiceEl = a; voiceName = name;
   a.onerror = () => {                                           // a language clip not there yet: the English one steps in
     if (voiceEl !== a) return;
-    if (!guide && VOICE_LANGS.has(uiLang) && a.src.indexOf("/voice/" + uiLang + "/") >= 0) { const en = new Audio(a.src.replace("/voice/" + uiLang + "/", "/voice/")); en.volume = a.volume; en.playbackRate = a.playbackRate; en.onended = () => { voiceHeard[name] = Date.now(); if (voiceEl === en) { voiceEl = null; voiceName = ""; } if (onEnd) onEnd(); }; en.onerror = () => { if (voiceEl === en) { voiceEl = null; voiceName = ""; } }; voiceEl = en; const p2 = en.play(); if (p2 && p2.catch) p2.catch(() => {}); return; }
+    if (!guide && VOICE_LANGS.has(uiLang) && a.src.indexOf("/voice/" + uiLang + "/") >= 0) { const en = new Audio(a.src.replace("/voice/" + uiLang + "/", "/voice/")); en.volume = a.volume; en.playbackRate = a.playbackRate; en.onended = () => { voiceHeard[name] = Date.now(); if (voiceEl === en) { voiceEl = null; voiceName = ""; } if (onEnd) onEnd(); }; en.onerror = () => { if (voiceEl === en) { voiceEl = null; voiceName = ""; } }; voiceEl = en; const p2 = en.play(); if (p2 && p2.catch) p2.catch(() => { if (voiceEl === en) { voiceEl = null; voiceName = ""; } }); return; }
     voiceEl = null; voiceName = "";
   };
   a.onended = () => { if (voiceEl !== a) return; voiceHeard[name] = Date.now(); voiceEl = null; voiceName = ""; if (onEnd) onEnd(); };
@@ -9066,13 +9066,18 @@ function openBoard() {
   const note = !BOARD_HOME
     ? '<div class="setStat">' + esc(tx("BOARD READ ONLY · NEW TRIPS STAY ON THIS DEVICE")) + '</div>'
     : boardDead ? '<div class="setStat">BOARD UNAVAILABLE · ' + pend + ' WAITING ON THIS DEVICE</div>'
-    : (pend ? '<div class="setStat">' + pend + ' WAITING TO SYNC</div>' : "") + '<div class="setStat">' + esc(tx("NEW TRIPS SHOW UP HERE WITHIN ABOUT AN HOUR")) + '</div>';
+    : (pend ? '<div class="setStat">' + pend + ' WAITING TO SYNC</div>' : "") + '<div class="setStat">' + esc(tx("NEW TRIPS SHOW UP RIGHT AWAY · LEADERS AND TOTALS CATCH UP WITHIN A DAY")) + '</div>';
   $("bdAll").innerHTML = note + '<div class="setStat">LOADING\u2026</div>';
   const readBoard = () => fetch(BOARD_API, { headers: { "Accept": "application/vnd.github.raw+json" }, cache: "no-store" })
     .then((r) => { if (!r.ok) throw 0; return r.json(); })
     .catch(() => fetch(BOARD_READ + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); }));
-  readBoard()
-    .then((b) => {
+  const waiting = BOARD_HOME ? fetch(BOARD_RELAY, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null);   // GitHub collects the posts hours late, so trips still in the relay are shown too
+  Promise.all([readBoard(), waiting])
+    .then(([b, w]) => {
+      if (b && w && Array.isArray(w.trips)) {
+        const have = new Set((b.trips || []).map((x) => x.n + "|" + x.t)), add = w.trips.filter((x) => x && typeof x.n === "string" && typeof x.d === "string" && x.t > 0 && !have.has(x.n + "|" + x.t)).map((x) => ({ n: x.n.slice(0, 24), d: x.d.slice(0, 40), t: x.t, ly: (SYSTEMS_ALL.find((s) => s.name === x.d && !s.mode) || {}).ly || 0 }));
+        b.trips = (b.trips || []).concat(add).sort((x, y) => x.t - y.t);
+      }
       const lead = (b && b.leaders || []).slice(0, 25), last = (b && b.trips || []).slice(-8).reverse();
       let h = note;
       try {                                                      // the fleet numbers: everything the flat files can honestly say
@@ -9445,7 +9450,7 @@ function loadDict() {
   if (uiLang === "en") { langDict = null; langDictFor = "en"; walkTranslate(); return; }
   if (langDictFor === uiLang && langDict) { walkTranslate(); return; }
   const want = uiLang;                                          // two quick switches: only the last one may land
-  fetch("lang/" + uiLang + ".json?v=15")
+  fetch("lang/" + uiLang + ".json?v=16")
     .then((r) => { if (!r.ok) throw 0; return r.json(); })
     .then((d) => { if (uiLang !== want) return; langDict = d; langDictFor = want; walkTranslate(); ntRender(); remShow(); })
     .catch(() => { if (uiLang !== want) return; langDict = null; walkTranslate(); });
@@ -11605,7 +11610,7 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
 })();
 </script>
 <script src="astral.js?v=2"></script>
-<script src="lab.js?v=4"></script>
-<script src="sense.js?v=1"></script>
+<script src="lab.js?v=5"></script>
+<script src="sense.js?v=2"></script>
 </body>
 </html>

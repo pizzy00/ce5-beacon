@@ -32,6 +32,10 @@ assert.equal((await send(env,undefined,{...trip,d:"UNKNOWN"})).status,422);
 assert.equal((await send(env)).status,201);
 assert.equal((await send(env)).status,201);                    // the same trip sent twice is held once
 assert.equal((await send(env,undefined,run)).status,201);
+const seen = await worker.fetch(new Request("https://example.invalid/board",{headers:{origin:"https://pizzy00.github.io"}}),env), shown = (await seen.json()).trips;
+assert.equal(seen.status,200); assert.equal(seen.headers.get("Access-Control-Allow-Origin"),"https://pizzy00.github.io");
+assert.equal(shown.length,1); assert.deepEqual(Object.keys(shown[0]).sort(),["d","n","t"]); assert.equal(shown[0].d,"SIRIUS");   // trips only: no ids, no visits, no lab rows
+assert.equal((await worker.fetch(new Request("https://example.invalid/board"),env)).status,403);
 for (const key of ["", "wrong", "undefined"]) for (const path of ["/pull","/ack"]) assert.equal((await collect(path,key)).status,403);
 assert.equal((await worker.fetch(new Request("https://example.invalid/pull",{headers:{Authorization:"Bearer undefined"}}),{...env,PULL_KEY:undefined})).status,403);
 const got = (await (await collect("/pull","mock")).json()).posts;

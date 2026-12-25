@@ -14,13 +14,15 @@ window.sense = (() => {
 
   /* ---- opening and closing ---- */
   function stop() {
-    turn++; const r = live; live = null; if (!r) return;
+    turn++; const r = live; live = null; hush(); if (!r) return "";
     cancelAnimationFrame(r.raf); clearTimeout(r.to);
     if (r.stream) r.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
     if (r.video) r.video.srcObject = null;
     if (r.src) try { r.src.disconnect(); } catch (e) {}
-    wakeOff(); ambStart();
+    wakeOff(); ambStart(); return r.kind === "sky" && seenSky.length ? "STOPPED: THE SCREEN WENT AWAY. WHAT IT CAUGHT IS STILL UNDER SKY WATCH." : "";
   }
+  let beating = null;                                            // the heartbeat being played back
+  function hush() { if (!beating) return; const g = beating; beating = null; buzzRaw(0); if (g.disconnect) try { g.disconnect(); } catch (e) {} }
   function whyNot(e, what) {
     const n = (e && e.name) || "";
     if (n === "NotAllowedError" || n === "SecurityError") return "THE " + what + " WAS NOT ALLOWED. TO TRY AGAIN, ALLOW IT FOR THIS SITE IN YOUR BROWSER'S SETTINGS.";
@@ -91,7 +93,7 @@ window.sense = (() => {
       if (live !== r) return; r.raf = requestAnimationFrame(step);
       if (r.video.readyState < 2 || r.video.currentTime === last || now - tick < 24) return; last = r.video.currentTime; tick = now;   // a camera gives about 30 a second, and a fast screen would only count the same picture twice
       g.drawImage(r.video, 0, 0, 16, 16); const c = covered(g.getImageData(0, 0, 16, 16).data);
-      if (!c.on) { off = off || now; if (now - off < 700) return; if (r.phase === "count") return lab.go("heart", { say: "YOUR FINGER SLIPPED OFF THE LENS. NOTHING SAVED. TRY ONCE MORE." }); r.S = []; r.good = 0;
+      if (!c.on) { off = off || now; if (now - off < 700) return; if (r.phase === "count") return lab.go("heart", { say: "YOUR FINGER SLIPPED OFF THE LENS. NOTHING SAVED. TRY ONCE MORE." }); r.S = []; r.good = 0; if (now - r.t0 > 90000) return lab.go("heart", { say: "NO FINGER FOUND, SO THE CAMERA AND ITS LIGHT ARE OFF AGAIN." });
         say("snSay", now - r.t0 > 30000 ? "STILL LOOKING FOR YOUR FINGER. COVER THE LENS NEXT TO THE LIGHT, AND REST IT GENTLY." : "COVER THE BACK CAMERA AND ITS LIGHT WITH A FINGERTIP. REST IT GENTLY."); draw(null); return; }
       off = 0; r.S.push([now, c.r, c.g]); while (now - r.S[0][0] > 70000) r.S.shift();
       if (now - told < 500) return; told = now; const from = r.S[0][0], p = best(r, Math.max(from, now - 8000), now), ok = !!p && p.q > 0.45;
@@ -100,11 +102,11 @@ window.sense = (() => {
         say("snSay", now - from < 6500 ? "GOT IT. HOLD STILL..." : ok ? "GOOD SIGNAL" : "NOT CLEAR YET. PRESS MORE LIGHTLY AND KEEP STILL.");
         r.good = ok ? r.good + 1 : 0; if (r.good < 4) return;
         r.phase = r.count ? "count" : "read"; r.a = now; r.len = r.count ? 25000 + Math.random() * 20000 : 15000; tone(660, 0.5);
-        say("snBig", r.count ? "COUNT" : ""); say("snSay", r.count ? "EYES CLOSED. COUNT ONLY THE BEATS YOU REALLY FEEL. A TONE ENDS IT." : "READING. HOLD STILL."); return;
+        say("snBig", r.count ? "COUNT" : ""); say("snSay", r.count ? "EYES CLOSED. COUNT ONLY THE BEATS YOU REALLY FEEL. " + (muted ? (buzzCan() ? "A BUZZ ENDS IT." : "PEEK NOW AND THEN: THE SOUND IS OFF.") : "A TONE ENDS IT.") + "" : "READING. HOLD STILL."); return;
       }
-      if (!r.count && p) say("snBig", Math.round(p.bpm) + " BPM");
+      if (!r.count && ok) say("snBig", Math.round(p.bpm) + " BPM");
       if (now - r.a < r.len + 400) return;
-      const end = r.a + r.len, all = best(r, r.a - 4000, now), n = all ? all.beats.filter((t) => t >= r.a && t < end).length : 0, byRate = all ? all.bpm * r.len / 60000 : 0; tone(440, 0.9);
+      const end = r.a + r.len, all = best(r, r.a - 4000, now), n = all ? all.beats.filter((t) => t >= r.a && t < end).length : 0, byRate = all ? all.bpm * r.len / 60000 : 0; tone(440, 0.9); buzzRaw(250);   // eyes closed and sound off: the buzz still says it is over
       if (!all || all.q < 0.4 || Math.abs(n - byRate) > Math.max(3, 0.15 * byRate)) return lab.go("heart", { say: "THE SIGNAL WAS NOT CLEAR ENOUGH TO TRUST. NOTHING SAVED. A WARM, STILL FINGER HELPS." });
       const o = { bpm: Math.round(all.bpm), real: n, len: r.len, beats: all.beats.filter((t) => t >= r.a && t < end) };
       if (r.count) lab.go("heartask", o); else { o.full = !keep({ k: "pulse", bpm: o.bpm }); lab.go("heartdone", o); }
@@ -118,7 +120,7 @@ window.sense = (() => {
   const near = (real, said) => (real ? Math.max(0, 1 - Math.abs(real - said) / real) : 0);
   function feel(o) {                                              // your own heartbeat, handed back: the last twelve seconds of real beats
     const B = o.beats.filter((t) => t >= o.beats[o.beats.length - 1] - 12000), P = []; B.forEach((t, i) => { P.push(45); if (i < B.length - 1) P.push(Math.max(60, Math.round(B[i + 1] - t - 45))); });
-    const z = buzzRaw(P); if (!muted) try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); for (const t of B) { const q = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + 0.05 + (t - B[0]) / 1000; q.frequency.setValueAtTime(95, s); q.frequency.exponentialRampToValueAtTime(48, s + 0.12); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.3, s + 0.012); g.gain.exponentialRampToValueAtTime(0.001, s + 0.2); q.connect(g); g.connect(master()); q.start(s); q.stop(s + 0.22); } } catch (e) {}
+    hush(); const z = buzzRaw(P); beating = {}; if (!muted) try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); const all = (beating = ac.createGain()); all.connect(master()); for (const t of B) { const q = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + 0.05 + (t - B[0]) / 1000; q.frequency.setValueAtTime(95, s); q.frequency.exponentialRampToValueAtTime(48, s + 0.12); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.3, s + 0.012); g.gain.exponentialRampToValueAtTime(0.001, s + 0.2); q.connect(g); g.connect(all); q.start(s); q.stop(s + 0.22); } } catch (e) {}
     say("snMsg", z ? "PUT THE PHONE ON YOUR CHEST. THAT IS YOU." : muted ? "THE SOUND IS OFF, AND THIS DEVICE CANNOT BUZZ." : "LISTEN. THAT IS YOU.");
   }
 
@@ -185,7 +187,7 @@ window.sense = (() => {
         if (warm < WARM) { warm++; let m = 0; for (let i = 0; i < N; i++) { const d = Y[i] - bg[i], a = d < 0 ? -d : d; m += a; bg[i] += d * 0.2; dev[i] += (Math.min(a, 80) - dev[i]) * 0.2; } noise = 1.25 * m / N; return R; }
         const thr = Math.max(12, 6 * noise); let hot = 0, sum = 0; for (let i = 0; i < N; i++) { const d = Y[i] - bg[i], a = d < 0 ? -d : d; if (a > thr) hot++; else sum += a;
           const x = i % w; lim[i] = Math.max(thr, 5 * Math.max(dev[i], x ? dev[i - 1] : 0, x < w - 1 ? dev[i + 1] : 0, i >= w ? dev[i - w] : 0, i < N - w ? dev[i + w] : 0)); }
-        if (hot > N * 0.02) { R.shake = true; warm = 0; tracks = []; return R; }   // the phone was bumped, or a cloud or a lamp changed the whole picture
+        const jolt = () => { R.shake = true; warm = 0; R.fresh = []; R.done = R.done.concat(tracks.filter((k) => k.ok && k.told).map(tell)); tracks = []; R.live = 0; return R; }; if (hot > N * 0.02) return jolt();   // the phone was bumped, or a cloud or a lamp changed the whole picture
         noise += (1.25 * sum / N - noise) * 0.1; const S = spots(Y); for (let i = 0; i < N; i++) { const d = Y[i] - bg[i]; bg[i] += d * (d > thr ? 0.03 : 0.12); dev[i] += (Math.min(d < 0 ? -d : d, 80) - dev[i]) * 0.03; }
         if (S.length >= 40) { R.busy = true; return R; }
         for (const k of tracks) {
@@ -193,6 +195,10 @@ window.sense = (() => {
           S.forEach((s, i) => { if (s.used) return; const d = Math.hypot(s.x - X, s.y - V); if (d < bd) { bd = d; bi = i; } });
           if (bi >= 0) { S[bi].used = true; k.P.push({ x: S[bi].x, y: S[bi].y, b: S[bi].b, t }); if (k.P.length > 3000) k.P.splice(1, 1); if (!k.ok && real(k)) { k.ok = true; k.id = ++id; R.fresh.push(tell(k)); } }
         }
+        const step = (k) => { const a = k.P[Math.max(0, k.P.length - 6)], z = k.P[k.P.length - 1], T = Math.max(1, z.t - a.t); return [(z.x - a.x) / T, (z.y - a.y) / T]; };
+        if (R.fresh.length) { const F = tracks.filter((k) => k.P.length >= 3 && k.P[k.P.length - 1].t === t); for (const k of F.filter((q) => q.ok && !q.told)) { const m = step(k), sp = Math.hypot(...m); if (F.filter((q) => q !== k && Math.hypot(step(q)[0] - m[0], step(q)[1] - m[1]) < 0.35 * sp).length >= 2) return jolt(); } }   // three or more gliding as one: that is the phone
+        if (S.filter((s) => !s.used).length >= 6) return jolt();     // six new lights in the same tenth of a second: also the phone
+        for (const k of tracks) if (k.ok) k.told = true;
         tracks = tracks.filter((k) => { if (t - k.P[k.P.length - 1].t < 1300) return true; if (k.ok) R.done.push(tell(k)); return false; });
         for (const s of S) if (!s.used && tracks.length < 60) tracks.push({ P: [{ x: s.x, y: s.y, b: s.b, t }], dt: 100, ok: false });
         R.live = tracks.filter((k) => k.ok).length; return R;
@@ -211,23 +217,26 @@ window.sense = (() => {
   async function skyBegin() {
     const r = await start("sky", { audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } }, "sky"); if (!r) return;
     seenSky = []; r.n = 0; r.wall = Date.now() - performance.now(); lab.go("skyrun", {}); if (!await watchVideo(r)) return; const v = r.video; for (let i = 0; i < 40 && !v.videoWidth; i++) await new Promise((q) => setTimeout(q, 100)); if (live !== r || !v.videoWidth) return live === r ? lab.go("sky", { say: "THE CAMERA SENT NO PICTURE. TRY AGAIN." }) : undefined;
-    const k = 640 / Math.max(v.videoWidth, v.videoHeight), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k), cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d", { willReadFrequently: true }), Y = new Uint8Array(w * h), W = (r.W = watcher(w, h));
-    let last = 0, settle = performance.now() + 2500, tuned = false, trail = null, sat = 0, shook = 0; r.off = [];
+    skyWatch(r);
+  }
+  function skyWatch(r) {
+    const v = r.video, k = 640 / Math.max(v.videoWidth, v.videoHeight), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k), cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d", { willReadFrequently: true }), Y = new Uint8Array(w * h), W = (r.W = watcher(w, h));
+    const shape = v.videoWidth > v.videoHeight; let last = 0, settle = performance.now() + 2500, tuned = false, trail = null, sat = 0, shook = 0; r.off = [];
     const grab = () => { g.drawImage(v, 0, 0, w, h); const D = g.getImageData(0, 0, w, h).data; let s = 0; for (let i = 0, j = 0; j < D.length; i++, j += 4) s += Y[i] = (D[j] * 77 + D[j + 1] * 150 + D[j + 2] * 29) >> 8; return s / Y.length; };
     r.finish = (e) => {
-      const o = Object.assign({}, e, { at: r.wall + e.t0 }); if (trail) { const q = trail.getContext("2d"); q.globalCompositeOperation = "source-over"; q.strokeStyle = "rgba(255,217,138,0.8)"; for (const p of [e.from, e.to]) q.strokeRect(p[0] * w - 9, p[1] * h - 9, 18, 18); q.fillStyle = "#ffd98a"; q.font = "13px monospace"; q.fillText("CE-5 BEACON SKY WATCH  " + new Date(o.at).toLocaleString(), 8, h - 9); o.pic = trail.toDataURL("image/jpeg", 0.88); trail = null; }
+      const o = Object.assign({}, e, { at: r.wall + e.t0 }); if (trail) { const own = document.createElement("canvas"); own.width = w; own.height = h; const q = own.getContext("2d"); q.drawImage(trail, 0, 0); q.strokeStyle = "rgba(255,217,138,0.8)"; for (const p of [e.from, e.to]) q.strokeRect(p[0] * w - 9, p[1] * h - 9, 18, 18); q.fillStyle = "#ffd98a"; q.font = "13px monospace"; q.fillText("CE-5 BEACON SKY WATCH  " + new Date(o.at).toLocaleString(), 8, h - 9); o.pic = own.toDataURL("image/jpeg", 0.88); }
       seenSky.unshift(o); seenSky = seenSky.slice(0, 12); r.n++; list();
       if (Date.now() - sat > 20000) { sat = Date.now(); satCheck(o.at, null).then((m) => { if (m) { o.sat = m; list(); } }).catch(() => {}); }
     };
     const step = (now) => {
-      if (live !== r) return; r.raf = requestAnimationFrame(step); if (now - last < 95 || v.readyState < 2) return; last = now; const m = grab();
+      if (live !== r) return; r.raf = requestAnimationFrame(step); if (now - last < 95 || v.readyState < 2) return; last = now; if (v.videoWidth && shape !== v.videoWidth > v.videoHeight) { W.flush().forEach(r.finish); cancelAnimationFrame(r.raf); return skyWatch(r); } const m = grab();   // turned on its side: new shape, fresh start
       if (now < settle) { say("snSay", "SETTLING. LEAVE THE PHONE STILL."); return; }
       if (!tuned) { tuned = true; settle = now + 2000; W.reset(); tune(r, m).then(() => { settle = performance.now() + 1800; W.reset(); }); return; }
-      const q = W.feed(Y, now); if (q.shake) { shook = now; trail = null; }
+      const q = W.feed(Y, now); if (q.shake) shook = now;
       if (q.fresh.length) { buzzRaw([70, 60, 70, 60, 140]); tone(880, 0.35, 0.05); if (!trail) { trail = document.createElement("canvas"); trail.width = w; trail.height = h; trail.getContext("2d").drawImage(cv, 0, 0); } }
       if (trail && q.live) { const c = trail.getContext("2d"); c.globalCompositeOperation = "lighten"; c.drawImage(cv, 0, 0); }
-      q.done.forEach(r.finish);
-      say("snSay", now - shook < 2500 ? "THE PICTURE MOVED. PROP THE PHONE UP SO IT CANNOT WOBBLE." : q.busy ? "TOO MANY LIGHTS AT ONCE. TRY A DARKER PATCH OF SKY." : q.warm ? "LEARNING THE STARS. LEAVE THE PHONE STILL." : q.live ? "SOMETHING IS MOVING" : "WATCHING · " + r.n + " CAUGHT");
+      q.done.forEach(r.finish); if (!q.live) trail = null;
+      say("snSay", now - shook < 2500 ? "THE WHOLE PICTURE MOVED. PROP THE PHONE UP FIRMLY, AWAY FROM LAMPS AND FAST CLOUDS." : q.busy ? "TOO MANY LIGHTS AT ONCE. TRY A DARKER PATCH OF SKY." : q.warm ? "LEARNING THE STARS. LEAVE THE PHONE STILL." : q.live ? "SOMETHING IS MOVING" : "WATCHING · " + r.n + " CAUGHT");
     }; r.raf = requestAnimationFrame(step);
   }
   async function tune(r, m) {                                     // in the dark, if the phone lets a web page do it: focus far, hold the shutter open, raise the gain
@@ -285,7 +294,7 @@ window.sense = (() => {
   const ALL = Array.from({ length: 16 }, (_, i) => [8, 4, 2, 1].map((b) => (i & b ? 1 : 0)));
   function others(secret, level) { return ALL.filter((p) => (level ? apart(p, secret) === 1 : apart(p, secret) >= 3)); }   // first ones that feel very different, then ones with a single beat changed
   function codeBegin() {
-    const r = quiet("code"), T = ALL.filter((p) => !flat(p)); r.feel = lab.state().ch !== "tone"; r.secret = T[Math.floor(Math.random() * T.length)]; r.i = 0; r.got = [0, 0]; r.L = []; lab.go("coderun", {}); say("snSay", "ONE PATTERN IS THE SECRET. NOBODY TELLS YOU WHICH. GUESS, AND LEARN."); r.to = setTimeout(codePlay, 2600);
+    const r = quiet("code"), T = ALL.filter((p) => !flat(p)); r.feel = lab.state().ch !== "tone"; if (!r.feel && muted) return lab.go("code", { ch: "tone" }); r.secret = T[Math.floor(Math.random() * T.length)]; r.i = 0; r.got = [0, 0]; r.L = []; lab.go("coderun", {}); say("snSay", "ONE PATTERN IS THE SECRET. NOBODY TELLS YOU WHICH. GUESS, AND LEARN."); r.to = setTimeout(codePlay, 2600);
   }
   function codePlay() {
     const r = live; if (!r || r.kind !== "code") return; const level = r.i < ROUND ? 0 : 1; r.is = Math.random() < 0.5;       // a fresh coin every time, so what came before says nothing (proofs/SafeSense.lean)
@@ -296,7 +305,7 @@ window.sense = (() => {
   const codeKeys = (on) => { const e = $("snAsk"); if (!e) return; e.classList.toggle("wait", !on); e.querySelectorAll("button").forEach((b) => { b.disabled = !on; }); };
   function codeSay(yes) {
     const r = live; if (!r || r.kind !== "code" || !r.ask) return; r.ask = false; codeKeys(false); const ok = yes === r.is; r.got[r.i < ROUND ? 0 : 1] += ok ? 1 : 0; r.L.push(ok ? 1 : 0); r.i++; tone(ok ? 784 : 220, 0.3, 0.06); say("snSay", ok ? "RIGHT" : "NO");
-    if (r.i === 2 * ROUND) return (r.to = setTimeout(() => { const o = { a: r.got[0], b: r.got[1], L: r.L, secret: r.secret, feel: r.feel }; o.p = lab.test.tail(2 * ROUND, o.a + o.b); o.full = !keep({ k: "code", a: o.a, b: o.b, n: ROUND, ch: r.feel ? "buzz" : "tone" }); lab.go("codedone", o); }, 900));
+    if (r.i === 2 * ROUND) return (r.to = setTimeout(() => { const o = { a: r.got[0], b: r.got[1], L: r.L, secret: r.secret, feel: r.feel, ch: r.feel ? "buzz" : "tone" }; o.p = lab.test.tail(2 * ROUND, o.a + o.b); o.full = !keep({ k: "code", a: o.a, b: o.b, n: ROUND, ch: r.feel ? "buzz" : "tone" }); lab.go("codedone", o); }, 900));
     r.to = setTimeout(() => { if (live !== r) return; if (r.i === ROUND) { say("snSay", "HARDER NOW: THE WRONG ONES DIFFER BY A SINGLE BEAT."); r.to = setTimeout(codePlay, 2600); } else codePlay(); }, 900);
   }
   const odds = (p) => (p < 0.001 ? "UNDER 1 IN 1,000" : p < 0.01 ? "ABOUT 1 IN " + Math.round(1 / p) : Math.round(100 * p) + "%");
@@ -324,7 +333,7 @@ window.sense = (() => {
     humrun: () => '<div class="labBig" id="snBig">...</div><canvas id="snPat" class="snPat" role="img" aria-label="Rings that follow your voice"></canvas><p id="snSay" class="snSay" role="status"></p>' + btn("humend", "STOP", "main"),
     humdone: (o) => '<div class="labBig">YOUR LONGEST HUM: ' + o.s + " SECONDS</div>" + full(o) + "<p>" + (o.best && o.s > o.best ? "A new best. Before this it was " + o.best + "." : o.best ? "Your best so far is " + Math.max(o.best, o.s) + "." : "That is your first one.") + " Your usual note was near " + o.f + " Hz.</p>" + btn("humbegin", "AGAIN", "main") + btn("home", "DONE"),
     sky: (o) => note(o.say) + "<p>Prop the phone up with its back camera on the sky, then lie back. It watches for lights that move. When it catches one it buzzes" + (buzzCan() ? "" : " (not on this phone)") + " and chirps, keeps a picture of the trail, and looks up which satellites were lit overhead.</p><p><b>What it can miss:</b> a phone camera sees far less than your eyes at night. It catches planes, the space station and bright satellites. Faint ones will slip by. It cannot tell what a light <b>is</b>, only how it moved.</p>" +
-      btn("skybegin", "WATCH THE SKY", "main") + btn("home", "BACK") + '<p class="labNote">THE PHONE WILL ASK FOR THE CAMERA. NOTHING IS SENT, AND PICTURES VANISH WHEN YOU CLOSE THE PAGE UNLESS YOU SAVE THEM. IT USES A LOT OF BATTERY: PLUG IN FOR A LONG WATCH. NEVER POINT IT AT THE SUN.</p>' + (targetIsMine ? "" : '<p class="labNote">FOR SATELLITES OVER YOU, SET YOUR SPOT WITH THE GPS KEY FIRST.</p>') + past("sky", (r) => Math.max(1, Math.round(r.s / 60)) + " MIN, " + r.n + " CAUGHT"),
+      btn("skybegin", "WATCH THE SKY", "main") + btn("home", "BACK") + '<p class="labNote">THE PHONE WILL ASK FOR THE CAMERA. NOTHING IS SENT, AND PICTURES VANISH WHEN YOU CLOSE THE PAGE UNLESS YOU SAVE THEM. IT USES A LOT OF BATTERY: PLUG IN FOR A LONG WATCH. NEVER POINT IT AT THE SUN.</p>' + (targetIsMine ? "" : '<p class="labNote">FOR SATELLITES OVER YOU, SET YOUR SPOT WITH THE GPS KEY FIRST.</p>') + past("sky", (r) => Math.max(1, Math.round(r.s / 60)) + " MIN, " + r.n + " CAUGHT") + (seenSky.length ? '<h3>CAUGHT THIS VISIT</h3><div id="snList">' + seenSky.map(item).join("") + "</div>" : ""),
     skyrun: () => '<video id="snVid" class="snVid" muted playsinline></video><p id="snSay" class="snSay" role="status">OPENING THE CAMERA...</p>' + btn("skyend", "STOP", "main") + '<div id="snList"></div>',
     mouse: () => "<h3>WHAT THEY DID</h3><p>In San Diego, mice learned to press a lever. Scientists found about 20 brain cells that fire just before the press, and lit up those cells with one brief pulse of laser light. The mouse made the move it had learned, with nobody asking (" + link("https://doi.org/10.1038/s41586-026-11174-3", "Chen and others, Nature 2026") + ").</p><p>The part most stories skip: it only worked when the mouse was <b>engaged and ready</b>. Same light, same cells, a mouse that had tuned out: nothing.</p>" +
       "<h3>COULD LIGHT DO THAT TO YOU?</h3><p>Not from a phone. Your brain cells do not react to light. Those mice had a gene added so theirs would, and the light went in through a window in the skull. The first reported case of it helping a person came in 2021. A blind man had that kind of gene put into one eye, and with special goggles he could find, count and touch objects (" + link("https://doi.org/10.1038/s41591-021-01351-4", "Sahel 2021") + "). That is medicine, done by doctors.</p>" +
@@ -347,15 +356,15 @@ window.sense = (() => {
   const said = (v) => { const o = lab.state(); o.said = Math.max(0, Math.min(120, v)); $("snF").value = o.said; say("snSaid", String(o.said)); };
   const acts = {
     heart: () => lab.go("heart", {}), heartbegin: heartBegin, less: () => said((lab.state().said || 0) - 1), more: () => said((lab.state().said || 0) + 1),
-    heartsaid: () => { const o = lab.state(); if (o.said === undefined) return say("snMsg", "SLIDE TO YOUR COUNT FIRST. ZERO COUNTS TOO: SLIDE UP AND BACK."); o.full = !keep({ k: "heart", bpm: o.bpm, real: o.real, said: o.said }); lab.go("heartdone", o); },
+    heartsaid: () => { const o = lab.state(); if (o.said === undefined) return say("snMsg", "SLIDE TO YOUR COUNT FIRST. FELT NONE? TAP ONE LESS."); o.full = !keep({ k: "heart", bpm: o.bpm, real: o.real, said: o.said }); lab.go("heartdone", o); },
     feel: () => feel(lab.state()), hum: () => lab.go("hum", {}), humbegin: humBegin, humend: humEnd, sky: () => lab.go("sky", {}), skybegin: skyBegin, skyend: skyEnd,
-    mouse: () => lab.go("mouse", {}), fire: () => lab.go("fire", {}), firebegin: fireBegin, code: () => lab.go("code", {}), codebegin: codeBegin, codeyes: () => codeSay(true), codeno: () => codeSay(false), codeset: (b) => { const o = lab.state(); o.ch = b.dataset.v; lab.go("code", o); },
+    mouse: () => lab.go("mouse", {}), fire: () => lab.go("fire", {}), firebegin: fireBegin, code: () => lab.go("code", {}), codebegin: codeBegin, codeyes: () => codeSay(true), codeno: () => codeSay(false), codeset: (b) => { const o = lab.state(); o.ch = b.dataset.v; const y = $("labCard").scrollTop; lab.go("code", o); $("labCard").scrollTop = y; const e = document.querySelector('#labBody [data-act=codeset][data-v="' + o.ch + '"]'); if (e) e.focus({ preventScroll: true }); },
     skysave: (b) => { const o = seenSky[+b.dataset.v]; if (!o || !o.pic) return; const a = document.createElement("a"); a.href = o.pic; a.download = "sky-watch-" + new Date(o.at).toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); }
   };
   const OWN = { heart: ["heartrun"], hum: ["humrun"], sky: ["skyrun"], fire: ["firerun"], code: ["coderun"] };
   lab.add({
     pages, acts, stop, get busy() { return !!live; },
-    leave: (to) => { if (live && !OWN[live.kind].includes(to)) stop(); else if (!live) turn++; if (!/^heart/.test(to)) { if (buzzCan()) buzzRaw(0); } },
+    leave: (to) => { hush(); if (live && !OWN[live.kind].includes(to)) stop(); else if (!live) turn++; if (!/^heart/.test(to)) { if (buzzCan()) buzzRaw(0); } },
     after: (s) => { if (s === "heartask") $("snF").oninput = (e) => said(+e.target.value); if (s === "firerun") document.querySelectorAll("#labBody [data-pad]").forEach((b) => { b.addEventListener("pointerdown", (e) => { e.preventDefault(); fireTap(b.dataset.pad, e.timeStamp || performance.now()); }); }); },
     rows: () => "<h3>WITH YOUR CAMERA AND MICROPHONE</h3>" + row("heart", "HEART SENSE", "Can you feel your own heart beat? The camera checks.") + row("hum", "HUM", "Your voice bends the light.") + row("sky", "SKY WATCH", "The phone watches the sky and buzzes when a light moves.") + "<h3>FROM THE MOUSE LAB, MADE FOR PEOPLE</h3>" + row("mouse", "THE LIGHT THAT MOVED A MOUSE", "A 2026 study, and what it means for you.") + row("fire", "READY, FIRE", "Does the same light work faster when you are ready?") + row("code", "NEW SENSE", "Learn a secret pattern through your skin."),
     lines: () => { const L = rows(), H = L.filter((r) => r.k === "heart"), M = L.filter((r) => r.k === "hum"), F = L.filter((r) => r.k === "fire"), C = L.filter((r) => r.k === "code"), P = L.filter((r) => r.k === "pulse"), d = (r) => new Date(r.t).toISOString().slice(0, 16); return (H.length ? "\nHeartbeats I felt against the camera's count: " + H.map((r) => d(r) + " " + r.said + "/" + r.real + " at " + r.bpm + " bpm").join("; ") : "") + (P.length ? "\nPulse readings: " + P.map((r) => d(r) + " " + r.bpm + " bpm").join("; ") : "") + (M.length ? "\nLongest hums: " + M.map((r) => d(r) + " " + r.s + " s at " + r.f + " Hz").join("; ") : "") + (F.length ? "\nReaction time to a dim dot, warned against unwarned (ms): " + F.map((r) => d(r) + " " + r.r + "/" + r.c).join("; ") : "") + (C.length ? "\nLearning a secret pattern by right or wrong alone, easy then hard half: " + C.map((r) => d(r) + " " + r.a + "/" + r.n + ", " + r.b + "/" + r.n + " by " + r.ch).join("; ") : ""); },

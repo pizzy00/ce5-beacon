@@ -1,7 +1,7 @@
 // The board's letterbox. The page drops a post in; the board's own GitHub Action collects the posts and empties the box.
 // No GitHub credential lives here or in the page. Never load this module in the page.
 const origin = "https://pizzy00.github.io";
-const BOX_MAX = 5000, PAGE = 100;      // posts held at most, and handed over at once
+const BOX_MAX = 5000, PAGE = 1000, SHOW = 20;      // posts held at most, handed over at once, and trips shown while they wait
 const destinations = new Set([
   "ZETA RETICULI", "PLEIADES · TAYGETA", "SIRIUS", "ARCTURUS", "VEGA · LYRA",
   "ORION · RIGEL", "ANDROMEDA", "PROCYON", "THUBAN · DRACO", "40 ERIDANI A",
@@ -45,6 +45,7 @@ export class BoardBox {                 // one small table: posts in the order t
       return new Response(null, {status: 201});
     }
     if (path === "/pull") return Response.json({posts: q("SELECT seq, t, title, body FROM box ORDER BY seq LIMIT ?", PAGE)});
+    if (path === "/recent") return Response.json({trips: q("SELECT t, body FROM box WHERE title LIKE 'TRIP%' ORDER BY seq DESC LIMIT ?", SHOW).map(x => { const {n, d} = JSON.parse(x.body); return {n, d, t: x.t}; })});
     const {upto} = await request.json().catch(() => ({}));
     if (!Number.isSafeInteger(upto) || upto < 1) return new Response(null, {status: 422});
     q("DELETE FROM box WHERE seq <= ?", upto);
@@ -64,12 +65,15 @@ export default {
       return new Response(null, {status: 405});
     }
     const headers = {
-      "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store"
     };
     const reply = status => new Response(null, {status, headers});
     if (request.headers.get("Origin") !== origin || path !== "/board") return reply(403);
     if (request.method === "OPTIONS") return reply(204);
+    if (request.method === "GET") {                     // trips not on the board yet: call-sign, destination and time, all public anyway
+      try { return new Response(await (await box(env, "/recent")).text(), {headers: {...headers, "Content-Type": "application/json"}}); } catch { return reply(502); }
+    }
     if (request.method !== "POST") return reply(405);
     if (!request.headers.get("Content-Type")?.startsWith("application/json")) return reply(415);
     const ip = request.headers.get("CF-Connecting-IP");
