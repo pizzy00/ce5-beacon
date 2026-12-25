@@ -41,7 +41,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css?v=1" />
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=56" />
+<link rel="stylesheet" href="styles.css?v=57" />
 </head>
 <body class="intro introHud">
 
@@ -480,7 +480,7 @@
 <div id="info" class="hide">
   <div id="infoCard">
     <div class="setHead display">CE-5 PROTOCOL — FIELD CARD <span id="bInfoClose">✕</span></div>
-    <div class="bdBtns col" style="margin: 10px 0 4px"><span class="setBtn" id="bAppLog">APPLICATION LOG — EVERY CHANGE, DATED, IN THE OPEN</span><span class="setBtn" id="bPriv">PRIVACY — WHAT WE DO AND DO NOT COLLECT</span><span class="setBtn" id="bSee">COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO</span><span class="setBtn" id="bShape">THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT</span><span class="setBtn" id="bBrief" data-nol10n>THE 2025&#8211;2026 RECORD &#183; HEARINGS, PURSUE, PSIONICS &amp; NEW WORLDS</span><span class="setBtn" id="bNightInfo">TONIGHT'S SKY &#183; WHEN IT GETS DARK, THE MOON AND THE CLOUDS</span><span class="setBtn" id="bRvInfo">REMOTE VIEWING &#183; A BLIND PRACTICE ON THE PLACES IN THE LORE, SCORED AGAINST CHANCE</span><span class="setBtn" id="bAstralInfo" data-nol10n>ASTRAL PROJECTION</span></div>
+    <div class="bdBtns col" style="margin: 10px 0 4px"><span class="setBtn" id="bAppLog">APPLICATION LOG — EVERY CHANGE, DATED, IN THE OPEN</span><span class="setBtn" id="bPriv">PRIVACY — WHAT WE DO AND DO NOT COLLECT</span><span class="setBtn" id="bSee">COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO</span><span class="setBtn" id="bShape">THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT</span><span class="setBtn" id="bBrief" data-nol10n>THE 2025&#8211;2026 RECORD &#183; HEARINGS, PURSUE, PSIONICS &amp; NEW WORLDS</span><span class="setBtn" id="bNightInfo">TONIGHT'S SKY &#183; WHEN IT GETS DARK, THE MOON AND THE CLOUDS</span><span class="setBtn" id="bRvInfo">REMOTE VIEWING &#183; A BLIND PRACTICE ON THE PLACES IN THE LORE, SCORED AGAINST CHANCE</span><span class="setBtn" id="bAstralInfo" data-nol10n>ASTRAL PROJECTION</span><span class="setBtn" id="bLabInfo" data-nol10n>LIGHT LAB &#183; SMALL EXPERIMENTS ON YOUR OWN MIND, AND WHAT THE RESEARCH SAYS</span></div>
     <div class="setRow">
       <div class="setLbl">WHAT IT IS</div>
       <div class="infoP">A <b>Close Encounter of the Fifth Kind</b> is contact that people initiate on purpose
@@ -1071,6 +1071,18 @@
   </svg>
 </button>
 <div id="astralHint" class="hide display"></div>
+<button type="button" id="bLab" title="Light lab" aria-label="Light lab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+    <path d="M12 12a1.6 1.6 0 1 1 1.6 1.6A3.8 3.8 0 0 1 9.8 9.8 5.6 5.6 0 0 1 18 8.4 7.4 7.4 0 0 1 12 20 8.6 8.6 0 0 1 5 6.6"/>
+  </svg>
+</button>
+<div id="labHint" class="hide display">LIGHT LAB</div>
+<div id="labPick" class="hide" data-nol10n>
+  <div id="labCard" role="dialog" aria-modal="true" aria-label="Light lab">
+    <div class="setHead display">LIGHT LAB <span id="bLabClose" role="button" tabindex="0" aria-label="Close">&#10005;</span></div>
+    <div id="labBody"></div>
+  </div>
+</div>
 <div id="astralPick" class="hide" role="dialog" aria-modal="true" aria-labelledby="astralTitle">
   <div id="astralCard">
     <button type="button" id="astralClose">&#10005;</button>
@@ -3696,7 +3708,7 @@ function lblFlush() {
   const q = LBL; LBL = null;
   q.sort((a, b) => b.pri - a.pri);
   const kept = [];
-  for (const id of ["bFull", "bMute", "bLang", "bRed", "bShare", "bRoom", "bIdea", "bNight", "bRv", "bAstral"]) {         // the buttons up the right side are not free ground
+  for (const id of ["bFull", "bMute", "bLang", "bRed", "bShare", "bRoom", "bIdea", "bNight", "bRv", "bAstral", "bLab"]) {         // the buttons up the right side are not free ground
     const el = $(id); if (!el) continue;
     const r = el.getBoundingClientRect(); if (r.width < 1) continue;
     kept.push({ x0: r.left - 4, y0: r.top - 4, x1: r.right + 4, y1: r.bottom + 4, must: true, text: "" });
@@ -4580,7 +4592,7 @@ function fpsTick(t) {
   fpsRaf = requestAnimationFrame(fpsTick);
 }
 let fsShown = false, calloutQueue = [];
-const CORNER_KEYS = [["fsHint", "bFull"], ["muteHint", "bMute"], ["langHint", "bLang"], ["redHint", "bRed"], ["shareHint", "bShare"], ["roomHint", "bRoom"], ["ideaHint", "bIdea"], ["nightHint", "bNight"], ["rvHint", "bRv"], ["astralHint", "bAstral"]];   // top to bottom, tonight's sky under the hand
+const CORNER_KEYS = [["fsHint", "bFull"], ["muteHint", "bMute"], ["langHint", "bLang"], ["redHint", "bRed"], ["shareHint", "bShare"], ["roomHint", "bRoom"], ["ideaHint", "bIdea"], ["nightHint", "bNight"], ["rvHint", "bRv"], ["astralHint", "bAstral"], ["labHint", "bLab"]];   // top to bottom, tonight's sky under the hand
 function fsCallout() {                                           // the corner keys introduce themselves one at a time
   if (fsShown || document.fullscreenElement || guideAt >= 0 || cardUp()) return;
   fsShown = true;
@@ -6631,7 +6643,7 @@ function loop(ts) {
   const seg = (ms) => Math.min(1, Math.max(0, (ts - t0) / (reduced ? Math.min(ms, 900) : ms * S.spaceMul)));
   const segF = () => Math.min(1, Math.max(0, (ts - t0) / (reduced ? 900 : S.flyby * 1000)));   // his flyby slider, in seconds
   if (DEEP_PHASES[phase]) { paintSkyPhoto(t * 6, 0.85); paintDeepSky(t * 6, 1.25); }           // the real deep sky, faint, drifting behind the flybys
-  if (phase === "chart" && window.astral?.viewing) { raf = requestAnimationFrame(loop); return; }
+  if (phase === "chart" && (window.astral?.viewing || window.lab?.viewing)) { raf = requestAnimationFrame(loop); return; }
   if (phase === "chart") drawChart(t);
   else if (phase === "origin") {
     const mode = modeOf(), p = seg((mode === "bermuda" ? 17000 : 12000) * S.originMul);
@@ -7253,7 +7265,7 @@ document.addEventListener("pointerdown", () => { if (phase === "active") idleArm
 document.addEventListener("keydown", () => { if (phase === "active") idleArm(); }, { capture: true });
 setInterval(() => { if (phase === "active" && !idleTimer && S.idleBack) idleArm(); }, 3000);   // back on the ground after the flash: the clock starts again
 /* a card over a run: the run waits (his ask, 09-04) */
-const CARD_IDS = ["settings", "info", "board", "sysPick", "seePick", "shapePick", "briefPick", "privPick", "logPick", "langPick", "ideaPick", "roomPick", "checkPick", "nightPick", "schedPick", "repPick", "rvPick", "astralPick", "sitePick"];
+const CARD_IDS = ["settings", "info", "board", "sysPick", "seePick", "shapePick", "briefPick", "privPick", "logPick", "langPick", "ideaPick", "roomPick", "checkPick", "nightPick", "schedPick", "repPick", "rvPick", "astralPick", "labPick", "sitePick"];
 function cardUp() { return CARD_IDS.some((id) => $(id) && !$(id).classList.contains("hide")); }
 var cardsShut = () => {}, guideMiss = false;                     // filled in once every card exists
 function cardWatch() {
@@ -8265,7 +8277,7 @@ function skipCurrent() {
   t0 = -1e9;                                                    // the space stages: the clock jumps to the end
 }
 document.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("#ctl,#settings,#info,#board,#flash,#bFull,#bMute,#bLang,#bRed,#bShare,#bRoom,#roomPick,#checkPick,#nightPick,#schedPick,#repPick,#rvPick,#astralPick,#bAstral,#bNight,#bRv,#sitePick,#bIdea,#gvX,#sysPick,#langPick,#privPick,#logPick,#ideaPick,#seePick,#shapePick,#briefPick,#rotate,#guide,#instBar")) return;
+  if (e.target.closest("#ctl,#settings,#info,#board,#flash,#bFull,#bMute,#bLang,#bRed,#bShare,#bRoom,#roomPick,#checkPick,#nightPick,#schedPick,#repPick,#rvPick,#astralPick,#bAstral,#labPick,#bLab,#bNight,#bRv,#sitePick,#bIdea,#gvX,#sysPick,#langPick,#privPick,#logPick,#ideaPick,#seePick,#shapePick,#briefPick,#rotate,#guide,#instBar")) return;
   if (phase !== "chart" && faceTap(e)) return;                  // the portrait reads itself; it never skips the stage
   skipCurrent();
 });
@@ -8950,10 +8962,10 @@ const bkUrl = (blob) => new Promise((ok) => { const f = new FileReader(); f.onlo
 async function bkMake() {
   const log1 = readLog(), photos = {};
   for (const r of log1) if (r.rep && r.rep.ph) { const b = await idbGet(r.id).catch(() => null); if (b) { const u = await bkUrl(b); if (BK_IMG.test(u)) photos[r.id] = u; } }
-  return { ce5backup: 1, made: Date.now(), callsign, log: log1, rv: rvRead(), photos };
+  return { ce5backup: 1, made: Date.now(), callsign, log: log1, rv: rvRead(), lab: window.lab ? lab.rows() : [], ghosts: window.lab ? lab.ghosts() : [], photos };
 }
 $("bdBackup").onclick = async () => {
-  sfx("key"); const o = await bkMake(); if (!o.log.length && !o.rv.length) return bkSay(tx("NOTHING TO BACK UP YET"));
+  sfx("key"); const o = await bkMake(); if (!o.log.length && !o.rv.length && !o.lab.length && !o.ghosts.length) return bkSay(tx("NOTHING TO BACK UP YET"));
   const d = new Date(), two = (v) => String(v).padStart(2, "0"), name = "ce5-backup-" + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + ".txt";
   const file = new File([JSON.stringify(o)], name, { type: "text/plain" }), done = () => bkSay(tx("BACKUP MADE") + " \u00b7 " + o.log.length + " " + tx("TRIPS") + " \u00b7 " + name);
   if (instIos && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: "CE-5 Beacon backup" }).then(done).catch(() => {}); return; }   // an iPhone saves files from the share sheet
@@ -8977,6 +8989,7 @@ async function bkRestore(text) {
   try { localStorage.setItem(LOG_KEY, JSON.stringify(all)); } catch (e) { return bkSay(tx("THIS BROWSER'S STORAGE IS FULL")); }
   const keepV = () => { try { localStorage.setItem(RV_KEY, JSON.stringify(allV)); return true; } catch (e) { return false; } };
   if (addV.length && !keepV()) { allV.forEach((r) => delete r.img); keepV(); }
+  if (window.lab) { lab.merge(o.lab); lab.mergeGhosts(o.ghosts); }
   const cs = bkStr(o.callsign, 24).toUpperCase();
   if (fresh && cs.length >= 2 && !/[<>&"]/.test(cs)) { callsign = cs; try { localStorage.setItem(NAME_KEY, cs); } catch (e) {} }   // a new phone takes the name too
   openBoard();
@@ -11540,6 +11553,7 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
   const CLOSE_MAP = [
     ["sitePick", () => { sfx("cover"); siteClose(); }],
     ["astralPick", () => window.astral?.back()],
+    ["labPick", () => window.lab?.back()],
     ["rvPick", () => rvClose()],
     ["nightPick", () => nightClose()],
     ["repPick", () => repClose()],
@@ -11586,5 +11600,6 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
 })();
 </script>
 <script src="astral.js?v=2"></script>
+<script src="lab.js?v=1"></script>
 </body>
 </html>

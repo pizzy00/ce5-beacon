@@ -20,6 +20,12 @@ Tap the ringed planet under the eye or [open the visualization](https://pizzy00.
 
 This is a guided imagination exercise. Earth and Moon use the console's maps. Other planets are illustrations. The point stays in memory and does not change the beacon location. No map service, GPS permission or active session is needed.
 
+## Light lab
+
+Tap the spiral key under the ringed planet. Slow Glow is a screen that breathes six times a minute. Blind Beat hides whether a rhythm is steady. Ghost Flash tests whether two beeps make one dot look like two. Pattern Mirror draws the shapes people report behind closed eyes. Each timed session has a secret length, asks how long it felt, and becomes a star on a private map. Everything stays on the device.
+
+There is no strobe, on purpose: flicker near 10 a second can trigger seizures in people who do not know they are at risk. The limits on brightness and speed are proven for the formulas in `proofs/SafeLight.lean` (Lean 4.37 with Mathlib) and measured on screen by the tests.
+
 ## Tonight's sky
 
 Open the weather button and move the time slider or tap the chart. The cyan line marks the preview time. The amber line marks the current time when it falls inside the chart. The sky dome faces up, with north at the top and east on the left. Its numbered dots show up to three of your enabled destinations above the horizon, ranked by altitude. Tap a name to select it for the next session. The preview does not schedule a launch.
