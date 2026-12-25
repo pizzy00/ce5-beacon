@@ -1226,3 +1226,9 @@ body.run #bGuide, body.active #bGuide, body.run #bAstralInfo, body.active #bAstr
 #astralPick.viewing #astralTitle { margin-inline: 0; }
 #astralCard:has(#astralGeo:not([hidden])) #astralScene { height: 112px; }
 #astralPick.viewing #astralCard #astralScene { height: 100%; }
+/* v100: past remote viewing sessions */
+.rvPastRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 0 0 8px; padding: 6px 10px; text-align: start; font: inherit; font-size: 12px; line-height: 1.5; color: #c9d1d9; background: rgba(255, 196, 107, 0.05); border: 1px solid rgba(255, 196, 107, 0.28); border-radius: 6px; cursor: pointer; }
+.rvPastRow:focus-visible { outline: 2px solid #ffc46b; outline-offset: 2px; }
+.rvPastRow img, .rvPastRow i { flex: none; width: 46px; height: 46px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); object-fit: cover; }
+.rvPastRow b { color: #ffc46b; font-weight: 600; }
+#siteCard { touch-action: pan-y; }   /* v100: a sideways swipe belongs to the card, or the browser takes it */

@@ -508,7 +508,12 @@ window.astral = (() => {
     $("bAstral").focus({preventScroll:true});
   }
   $("bAstral").onclick=open;
-  $("bAstralInfo").onclick=()=>{ $("info").classList.add("hide"); open(); };
+  $("bAstralInfo").onclick=()=>{
+    $("info").classList.add("hide");
+    if (phase!=="chart") return log("THAT OPENS FROM THE CHART \u00b7 FINISH OR ABORT THIS RUN FIRST","alert");
+    open();
+  };
+  document.addEventListener("visibilitychange",()=>{ if (document.hidden && !panel.classList.contains("hide")) stopReading(); });
   $("astralClose").onclick=close;
   $("astralStart").onclick=()=>{
     if (picker.value==="point" && !coordinates()) { (lat.validity.valid ? lon : lat).focus(); return; }

@@ -41,7 +41,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css?v=1" />
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=55" />
+<link rel="stylesheet" href="styles.css?v=56" />
 </head>
 <body class="intro introHud">
 
@@ -211,6 +211,7 @@
       <label class="setChk"><input type="checkbox" id="ckPoles" checked />THE ARCTIC AND THE ANTARCTIC: BOTH POLAR CIRCLES ON THE GLOBE AT THEIR REAL 66.57°, NAMED WHEN YOU LEAN IN · BETWEEN THEM, THE LEAST-WATCHED GROUND ON EARTH</label>
       <label class="setChk"><input type="checkbox" id="ckSites" checked />THE OLD ONES' SKY-ALIGNED PLACES — GIZA, STONEHENGE, TEOTIHUACAN AND 12 MORE · TAP ONE FOR ITS STORY</label>
       <label class="setChk"><input type="checkbox" id="ckPyr" checked />THE PYRAMIDS OF GIZA — A 3D MODEL OF THE THREE ON THE GLOBE, THEIR REAL LAYOUT, SQUARE TO TRUE NORTH, LIT BY THE SUN · BIGGER AND TALLER THAN LIFE SO YOU CAN SEE THEM</label>
+      <label class="setChk"><input type="checkbox" id="ckAurora" checked />THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY</label>
       <label class="setChk"><input type="checkbox" id="ckNukes" />EVERY KNOWN NUCLEAR TEST SITE &#8212; 42 RED MARKS: USA, USSR, UK, FRANCE, CHINA, INDIA, PAKISTAN, NORTH KOREA, THE VELA FLASH NOBODY CLAIMED, AND THE TWO CITIES · TAP ONE FOR ITS LINE</label>
       <div class="setLbl">THE GLOBE'S SURFACE</div>
       <select id="selEarth">
@@ -464,6 +465,9 @@
       <div class="setLbl">YOUR LOG — THIS DEVICE</div>
       <div id="bdMine"></div>
       <div class="bdBtns"><span class="setBtn" id="bdExport">EXPORT MY JOURNAL</span><span class="setBtn dim" id="bdWipe">CLEAR MY LOG ON THIS DEVICE</span></div>
+      <div class="bdBtns"><span class="setBtn" id="bdBackup" role="button" tabindex="0">BACK UP MY LOG</span><span class="setBtn" id="bdRestore" role="button" tabindex="0">RESTORE A BACKUP</span><input type="file" id="bdRestoreF" accept=".txt,.json,text/plain,application/json" hidden /></div>
+      <div class="setStat">NEW PHONE? BACK UP HERE, RESTORE THERE · THE FILE HOLDS YOUR TRIPS, NOTES, SIGHTINGS, PHOTOS AND REMOTE VIEWING · YOUR SPOT IS NOT IN IT</div>
+      <div class="setStat" id="bdBackSay" role="status" data-nol10n></div>
       <div class="setStat">EACH TRIP KEEPS HOW LONG IT RAN AND HOW MANY BREATHS · TAP + NOTE TO WRITE WHAT YOU SAW · NOTES NEVER LEAVE THIS DEVICE</div>
     </div>
     <div class="setRow">
@@ -748,7 +752,7 @@
         releases were public, including September 2026 DIA/AAWSAP reference files and a November drop of 40 historical
         records (among them a 1952 CIA Office of Scientific Intelligence review of ~1,500 saucer reports) alongside three
         U.S. Central Command Middle East sensor videos from 2020, 2023 and 2026. Switch on the cyan PURSUE squares in
-        Settings to read indexed files directly on the globe.</div>
+        Settings to read files on the globe: it holds the first five releases, up to August 7, 2026.</div>
     </div>
 
     <div class="setRow">
@@ -1203,7 +1207,7 @@ const S = { breath: 4, spaceMul: 0.5, diveMul: 0.5, originMul: 0.5, flyby: 5, de
   nukeAll: true, cache: "normal", vol: 0.7,
   deep: false, deepA: 0.15, sky: "hudf", skyA: 0.1, skyASet: false, spin: 0.05, trails: true, planets: true, traffic: true,
   earthSrc: "photo", cloudA: 0.15, cloudSpd: 0.6, uTime: 600, exo: false, attract: true, sysHold: 7.5,
-  shipSpd: 1, shipRnd: true, rndDef: 0, shipN: 0.5, lblBack: 0.35, point: false, roadster: false, sites: true, pyr: true, nukes: false, timeline: false, opening: true, faces: true, face: "both", sfx: true, buzz: false, buzzMorse: true, buzzNuke: true, buzzLand: true, buzzBridge: true, voice: true, voiceSex: "m", voiceRate: 1.3, voiceVol: 0.55, guideAuto: true, flySnd: true, amb: true, fps: false, noGuide: false, lore: true, tapLook: true, pursue: false, uso: false, trueSky: true, bBar: true, iso: true, fleetN: 3, fleetTag: true, poles: true, ages: false,
+  shipSpd: 1, shipRnd: true, rndDef: 0, shipN: 0.5, lblBack: 0.35, point: false, roadster: false, sites: true, pyr: true, aurora: true, nukes: false, timeline: false, opening: true, faces: true, face: "both", sfx: true, buzz: false, buzzMorse: true, buzzNuke: true, buzzLand: true, buzzBridge: true, voice: true, voiceSex: "m", voiceRate: 1.3, voiceVol: 0.55, guideAuto: true, flySnd: true, amb: true, fps: false, noGuide: false, lore: true, tapLook: true, pursue: false, uso: false, trueSky: true, bBar: true, iso: true, fleetN: 3, fleetTag: true, poles: true, ages: false,
   voiceRateSet: false,
   sysOn: { zeta: true, plei: true, siri: true, arct: true, vega: true, orio: true, andr: true, proc: true, drac: false, erid: true, acen: true },
   loreBy: { lazar: true, lear: true, meier: true, contact: true, anon: true, doty: true } };   // whose claims show: each voice has its own switch
@@ -1710,7 +1714,7 @@ function label(x, y, main, sub, color, align, sz, back) {
   ctx.textAlign = "left";
 }
 function fmtLy(ly) {
-  return ly >= 1e6 ? (ly / 1e6).toFixed(1) + "M LY" : ly + " LY";
+  return ly >= 1e6 ? (ly / 1e6).toFixed(1) + "M LY" : +(+ly).toFixed(2) + " LY";   // a sum of 8.6s must not read 257.9999999
 }
 function dashLine(x1, y1, x2, y2, color, t) {
   ctx.strokeStyle = color; ctx.globalAlpha = 0.30; ctx.lineWidth = 1;   // solid and quiet: the traffic shows the way
@@ -1819,9 +1823,9 @@ const SKY_SITES = [                                              // where the ol
   { id: "serpent", n: "SERPENT MOUND", lat: 39.025, lon: -83.430, s: "OHIO \u00b7 A 411 M EARTHEN SNAKE INSIDE A METEORITE CRATER \u00b7 ITS JAWS POINT AT THE SUMMER SOLSTICE SUNSET" },
   { id: "calco", n: "CAL\u00c7OENE", lat: 2.620, lon: -51.012, s: "BRAZIL \u00b7 127 GRANITE SLABS IN A 30 M RING, ~1,000 YEARS \u00b7 ALIGNED TO THE DECEMBER SOLSTICE SUN" },
   { id: "kokino", n: "KOKINO", lat: 42.256, lon: 21.952, s: "NORTH MACEDONIA, 3,800 YEARS \u00b7 STONE THRONES SIGHT CLIFF NOTCHES FOR SOLSTICES, EQUINOXES AND THE MOON" },
-  { id: "gunung", n: "GUNUNG PADANG", lat: -6.994, lon: 107.056, s: "JAVA, INDONESIA \u00b7 FIVE BASALT-COLUMN TERRACES ON A VOLCANO \u00b7 BURIED-PYRAMID CLAIMS REMAIN FIERCELY DISPUTED" },
-  { id: "yonaguni", n: "YONAGUNI", lat: 24.436, lon: 123.011, s: "OKINAWA, JAPAN \u00b7 SUBMERGED STEPPED SANDSTONE 25 M DOWN \u00b7 ICE-AGE RUIN OR NATURAL FRACTURES (DISPUTED)" },
-  { id: "hessdalen", n: "HESSDALEN VALLEY", lat: 62.793, lon: 11.188, claim: "case", s: "NORWAY \u00b7 RECURRING GLOWING ORBS SINCE 1981, MONITORED BY AUTOMATED CAMERAS AND RADAR SINCE 1983 \u00b7 STILL OPEN" },
+  { id: "gunung", n: "GUNUNG PADANG", lat: -6.994, lon: 107.056, claim: "case", s: "JAVA, INDONESIA \u00b7 FIVE BASALT-COLUMN TERRACES ON A VOLCANO \u00b7 BURIED-PYRAMID CLAIMS REMAIN FIERCELY DISPUTED" },
+  { id: "yonaguni", n: "YONAGUNI", lat: 24.436, lon: 123.011, claim: "case", s: "OKINAWA, JAPAN \u00b7 SUBMERGED STEPPED SANDSTONE 25 M DOWN \u00b7 ICE-AGE RUIN OR NATURAL FRACTURES (DISPUTED)" },
+  { id: "hessdalen", n: "HESSDALEN VALLEY", lat: 62.793, lon: 11.188, claim: "case", s: "NORWAY \u00b7 RECURRING GLOWING ORBS SINCE 1981, STUDIED WITH INSTRUMENTS SINCE 1983, WATCHED BY AUTOMATIC CAMERAS SINCE 1998 \u00b7 STILL OPEN" },
   { id: "rendlesham", n: "RENDLESHAM FOREST", lat: 52.089, lon: 1.449, claim: "case", s: "ENGLAND, DEC 1980 \u00b7 USAF AIRMEN AT NUCLEAR-ARMED RAF WOODBRIDGE REPORTED A CRAFT IN THE TREES \u00b7 DISPUTED" },
   { id: "ariel", n: "ARIEL SCHOOL \u00b7 RUWA", lat: -17.865, lon: 31.291, claim: "case", s: "ZIMBABWE, 16 SEP 1994 \u00b7 OVER 60 SCHOOLCHILDREN REPORTED A SILVER DISC AND SMALL BEINGS AT RECESS \u00b7 A REPORT" },
   { id: "colares", n: "COLARES ISLAND", lat: -0.937, lon: -48.282, claim: "case", s: "BRAZIL, 1977 \u00b7 LUMINOUS BEAMS FROM THE SKY PROMPTED THE BRAZILIAN AIR FORCE\u2019S OPERATION PRATO \u00b7 DECLASSIFIED FILES" },
@@ -1859,13 +1863,13 @@ const SITE_STORY = {
   karahunj: "Karahunj, Armenia. More than 200 standing stones on a high plateau, and about 80 of them have a hole bored through near the top. Some researchers say the holes were for sighting the sun, the moon and bright stars, and that the site is thousands of years old. Others say the holes are later and the alignments are chance. That argument is not settled.",
   mexico: "Mexico. In 2023 an anonymous poster on the 4chan board /x/ claimed to have worked inside a program studying the unit in the Bermuda Triangle, and said its craft avoid parts of Mexico because they crash there unusually often. That is the whole of the source. No record backs it, and it is shown here as a claim.",
   karahan: "Karahan Tepe, Turkey. Set in the hills east of Gobekli Tepe and built around 11,400 years ago, before farming or pottery. Excavations continuing through 2026 have uncovered more than 250 T-shaped pillars, a sunken rock-cut chamber with eleven carved columns and a human head emerging from the wall, and a two-metre stone statue. Like its neighbour, it is reshaping what we thought Ice Age hunter-gatherers could plan and build.",
-  tiwanaku: "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted andesite blocks weighing over a hundred tonnes still fuel debates over ancient stonework.",
+  tiwanaku: "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted stone blocks weighing over a hundred tonnes still fuel debates over ancient stonework.",
   serpent: "Serpent Mound, Ohio. A 411-metre earthen snake winding along a plateau inside a 300-million-year-old meteorite impact crater. Its open jaws point straight toward the summer solstice sunset, and bends along its coils line up with the winter solstice and equinox sunrises. Carbon dating places the earthwork around a thousand years ago, though earlier builders also used the ridge.",
   calco: "Calcoene, Brazil. Known as the Amazon Stonehenge, this circle of 127 upright granite slabs up to four metres tall stands on a savanna hill in Amapa, built roughly a thousand years ago. On the December solstice the noon sun passes directly over a tilted slab so it casts almost no shadow, and a carved opening in one stone frames the solstice sunrise.",
   kokino: "Kokino, North Macedonia. A Bronze Age observatory carved into a volcanic peak 1,013 metres up around 1800 BC. Four stone seats cut into the lower terrace face notched markers along the eastern ridge that track the summer and winter solstices, the equinoxes, and the 18.6-year lunar cycle.",
   gunung: "Gunung Padang, Indonesia. Five stepped terraces built from thousands of hexagonal volcanic basalt columns atop an extinct volcano in West Java. Mainstream archaeology dates the surface megaliths to the last few thousand years. A 2023 paper claiming a deeply buried 25,000-year-old pyramid underneath was formally retracted in 2024, leaving the hill at the centre of one of archaeology's sharpest arguments.",
   yonaguni: "Yonaguni Monument, Japan. Twenty-five metres beneath the sea off Okinawa lies a huge stepped sandstone formation with sharp right angles, flat terraces and straight trenches. Some divers and independent researchers argue it is a carved monument flooded at the end of the last ice age. Most marine geologists read it as natural sandstone fractured cleanly along tectonic bedding planes.",
-  hessdalen: "Hessdalen Valley, Norway. Since December 1981 residents of this quiet mountain valley have reported glowing white, yellow and blue spheres hovering slowly or streaking across the sky. Unlike most hotspots, Hessdalen has been watched continuously by automated cameras, spectrometers and radar since 1983 under Project Hessdalen. Natural plasma and tectonic rock-strain theories have been proposed, yet the cause remains open.",
+  hessdalen: "Hessdalen Valley, Norway. Since December 1981 residents of this quiet mountain valley have reported glowing white, yellow and blue spheres hovering slowly or streaking across the sky. Unlike most hotspots, Hessdalen has been studied with instruments since 1983 under Project Hessdalen, and an automatic camera station has watched it since 1998. Natural plasma and tectonic rock-strain theories have been proposed, yet the cause remains open.",
   rendlesham: "Rendlesham Forest, England. Over three nights in late December 1980, U.S. Air Force security personnel stationed at nuclear-armed RAF Woodbridge and Bentwaters reported a triangular metallic craft in the pines and strange beams of light. Deputy Base Commander Lt. Col. Charles Halt recorded his search on cassette tape. Skeptics cite the Orford Ness lighthouse and a bright meteor; several witnesses still stand by what they saw.",
   ariel: "Ariel School, Ruwa, Zimbabwe. On the morning of September 16, 1994, more than sixty schoolchildren aged six to twelve at recess reported a silver disc descending beyond their playground and small dark-eyed beings communicating warnings about technology and the environment. Harvard psychiatrist John Mack interviewed the children weeks later. No physical trace was found, yet decades on many of the now-adult witnesses hold to the same story.",
   colares: "Colares Island, Brazil. In late 1977 residents of this Amazon delta island reported luminous objects emerging from the river and sea and firing narrow beams of light that left skin burns and exhaustion. The Brazilian Air Force launched a four-month investigation called Operation Prato, logging hundreds of sketches and photographs before shutting it down and classifying the files for decades.",
@@ -1907,7 +1911,7 @@ function globeToggle() {
     gvFx(true);
     $("gvX").classList.remove("hide");                          // the way out, for whoever misses the tap-away
     globeView = { t0: performance.now() / 1000, out: 0 }; earthAuto = false; earthVel = 0;
-    log("THE WORLD, UP CLOSE \u2014 DRAG TO TURN IT, PINCH TO LEAN IN \u00b7 TAP THE SKY TO PUT IT BACK", "cy");
+    log("THE WORLD, UP CLOSE \u2014 DRAG TO TURN IT, PINCH TO LEAN IN \u00b7 DOUBLE-TAP IT, OR TAP THE X, TO PUT IT BACK", "cy");
   }
 }
 function earthGeomHome() {                                      // the globe is half-sunk behind the console
@@ -3597,13 +3601,13 @@ function drawTriangleZoom(sx, sy, RZ, zt, t) {                  // close in: the
    Three objects have ever been caught passing through from another star. They do not
    orbit; they fall in, bend round the Sun and are gone. Each takes a turn on the chart. */
 const ISO = [
-  { id: "atlas", n: "3I/ATLAS", c: "#9be8ff", rot: 0.7, e: 2.6, au: 1.36,
+  { id: "atlas", n: "3I/ATLAS", c: "#9be8ff", rot: 2.6, e: 6.14, au: 1.36,
     tag: "THIRD INTERSTELLAR VISITOR \u00b7 OUTBOUND NOW",
     note: "3I/ATLAS \u00b7 FOUND 1 JULY 2025 BY ATLAS IN CHILE \u00b7 PERIHELION 29 OCT 2025 (1.36 AU), CLOSEST TO EARTH 19 DEC 2025 (1.8 AU) \u00b7 JWST FOUND A CO2-DOMINATED COMA AND ISOTOPES POINTING TO AN AGE OF 10 TO 12 BILLION YEARS, OLDER THAN OUR SUN \u00b7 OUTBOUND FOREVER" },
-  { id: "oumua", n: "1I/\u02bbOUMUAMUA", c: "#ffd9a8", rot: 2.4, e: 3.4, au: 0.255,
+  { id: "oumua", n: "1I/\u02bbOUMUAMUA", c: "#ffd9a8", rot: 3.2, e: 1.2, au: 0.255,
     tag: "THE FIRST ONE EVER SEEN \u00b7 2017",
     note: "1I/\u02bbOUMUAMUA \u00b7 FOUND 19 OCT 2017 BY PAN-STARRS ON HALEAKAL\u0100 \u00b7 NO TAIL, TUMBLING, ODDLY ELONGATED, AND IT SPED UP LEAVING \u00b7 AVI LOEB ARGUED IT COULD BE ARTIFICIAL \u2014 THAT IS A CLAIM, NOT A FINDING" },
-  { id: "boris", n: "2I/BORISOV", c: "#a8ffc6", rot: 4.3, e: 3.0, au: 2.01,
+  { id: "boris", n: "2I/BORISOV", c: "#a8ffc6", rot: 5.7, e: 3.36, au: 2.01,
     tag: "THE SECOND \u00b7 AN HONEST COMET \u00b7 2019",
     note: "2I/BORISOV \u00b7 FOUND 30 AUG 2019 BY GENNADIY BORISOV, AN AMATEUR, ON A TELESCOPE HE BUILT HIMSELF \u00b7 PLAINLY A COMET, PLAINLY FROM SOMEWHERE ELSE" }
 ];
@@ -5432,6 +5436,7 @@ function guideRect(step) {
 }
 function guideShow(i) {
   const st = GUIDE[i]; if (!st) return guideEnd();
+  if (st.el === "bFull" && (standalone || !fsAvail())) return guideShow(i + (i < guideAt ? -1 : 1));   // an iPhone or the installed app has no full screen to show
   guideAt = i;
   if (st.el === "bEngage") { clearTimeout(coverTimer); if (!coverOpen) { coverOpen = true; $("bEngage").classList.add("open"); sfx("cover"); } }   // the cover comes up while the voice explains it, and stays up for the step
   else if (coverOpen) { clearTimeout(coverTimer); coverClose(); sfx("cover"); }                                                                 // past that step: the cover goes back down, nothing is left armed
@@ -5490,7 +5495,7 @@ function guideDue() { if (guideRequest) return true; let seen = ""; try { seen =
 function guideStart(force) {
   if (guideAt >= 0 || intro || phase !== "chart" || (!force && rvGroup)) return;
   if (!force && (schedAt || !guideDue())) { fsCallout(); return; }
-  if (!force && cardUp()) return;
+  if (!force && cardUp()) { guideMiss = true; return; }
   const first = force ? 0 : Math.max(0, guideRequest - 1);
   guideRequest = 0;
   fsCalloutOff(); fsShown = false;                            // the corner keys wait: they introduce themselves once the guide closes
@@ -5514,7 +5519,10 @@ $("guideBack").onclick = () => { if (guideAt <= 0) return; sfx("key"); guideHold
 $("guideSkip").onclick = () => { sfx("key"); guideEnd(); };
 $("guideListen").onclick = guideRead;
 $("guideLang").onclick = () => { clearTimeout(guideAutoT); voiceStop(); sfx("cover"); langBuild(); $("langPick").classList.remove("hide"); };   // the same picker as the language key: it sets the whole app, the voice too
-$("bGuide").onclick = () => { sfx("key"); guideStart(true); };
+$("bGuide").onclick = () => {
+  sfx("key"); if (phase === "chart") return guideStart(true);
+  $("settings").classList.add("hide"); log("THAT OPENS FROM THE CHART \u00b7 FINISH OR ABORT THIS RUN FIRST", "alert");
+};
 window.addEventListener("resize", guideLayout);
 function introAfter() {                                         // everything else preloads once the opening is done
   ambStart();
@@ -7247,8 +7255,10 @@ setInterval(() => { if (phase === "active" && !idleTimer && S.idleBack) idleArm(
 /* a card over a run: the run waits (his ask, 09-04) */
 const CARD_IDS = ["settings", "info", "board", "sysPick", "seePick", "shapePick", "briefPick", "privPick", "logPick", "langPick", "ideaPick", "roomPick", "checkPick", "nightPick", "schedPick", "repPick", "rvPick", "astralPick", "sitePick"];
 function cardUp() { return CARD_IDS.some((id) => $(id) && !$(id).classList.contains("hide")); }
+var cardsShut = () => {}, guideMiss = false;                     // filled in once every card exists
 function cardWatch() {
   const up = cardUp();
+  if (!up && guideMiss && phase === "chart") { guideMiss = false; setTimeout(() => guideStart(false), 600); }   // a card was open when the first-night guide wanted to show
   if (up && !pauseAt && phase !== "chart") {
     pauseRun(); try { if (ac) ac.suspend(); } catch (e) {} try { if (voiceEl) voiceEl.pause(); } catch (e) {}
     log("PAUSED \u2014 THE RUN WAITS WHILE THIS CARD IS UP", "cy");
@@ -7260,6 +7270,7 @@ function cardWatch() {
 { const mo = new MutationObserver(cardWatch); CARD_IDS.forEach((id) => { if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ["class"] }); }); }
 function replay() {
   if (roomHost() && phase !== "chart") ROOM.send({ t: "replay" });
+  if (toneOn) $("bTone").onclick();                        // its key leaves the screen, so the tone goes with it
   idleClear(); voiceStop(); wakeOff();                     // back on the chart the screen may sleep again
   if (pendingResel) { pendingResel = false; applySystems(); }   // the chart is back: repair the departure now
   flyStop(); bridgeStop(); setTimeout(ambStart, 1200);                        // back on the chart the drift returns
@@ -7285,6 +7296,7 @@ function replay() {
   $("chips").classList.remove("hide");
   $("space").classList.remove("gone");
   setPhase("chart", "ALIEN SYSTEM CHART");
+  if (roomOwn !== null && !roomFollow()) roomOwnBack();    // the host was lost on the way down: your own setup returns here
   repNudge();
   raf = requestAnimationFrame(loop);
 }
@@ -8902,6 +8914,80 @@ $("bdExport").onclick = () => {
     log("JOURNAL SAVED \u00b7 " + L.length + " " + tx("TRIPS"), "cy");
   }
 };
+/* v100: the whole log in one file, and back. Restoring only ever adds: a trip already here stays as it is. Every field is checked on the
+   way in, because a file can come from anywhere. The spot is not in the log, so it is not in the file; the settings travel by the setup code. */
+const BK_IMG = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const bkSay = (m) => { $("bdBackSay").textContent = m; };
+const bkStr = (v, k) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, k) : "");
+const bkNum = (v, a, b) => (typeof v === "number" && isFinite(v) && v >= a && v <= b ? v : null);
+const bkTime = (v) => bkNum(v, 1e12, Date.now() + 864e5);
+function bkRep(p) {
+  if (!p || typeof p !== "object" || !Object.hasOwn(REP_SAW, p.saw)) return null;
+  const o = { saw: p.saw }, at = bkTime(p.at), az = bkNum(p.az, 0, 360), txt = bkStr(p.txt, 280); if (at) o.at = at;
+  if (Object.hasOwn(REP_SHAPE, p.shape || "")) o.shape = p.shape;
+  if (/^(N|NE|E|SE|S|SW|W|NW)$/.test(p.dir || "")) { o.dir = p.dir; if (az !== null) o.az = az; }
+  if (Object.hasOwn(REP_ALT, p.alt || "")) o.alt = p.alt;
+  if (REP_DUR.indexOf(p.dur) > 0) o.dur = p.dur;
+  if (txt) o.txt = txt; if (p.ph) o.ph = 1; return o;
+}
+function bkTrip(r) {
+  const id = bkStr(r && r.id, 80), t = bkTime(r && r.t); if (!/^[\w.-]+$/.test(id) || !t) return null;
+  const o = { id, n: bkStr(r.n, 24), d: bkStr(r.d, 40) || "EARTH", ly: bkNum(r.ly, 0, 1e11) || 0, t };
+  const dur = bkNum(r.dur, 1, 1e6), br = bkNum(r.br, 0, 1e6), note = bkStr(r.note, 280), rp1 = bkRep(r.rep);
+  if (dur) o.dur = dur; if (br) o.br = br; if (note) o.note = note; if (rp1) o.rep = rp1; if (r.repAsk) o.repAsk = 1;
+  const mk = (Array.isArray(r.marks) ? r.marks : []).slice(0, 20).map((m) => {
+    const mt = bkTime(m && m.t); if (!mt) return null; const q = { t: mt }, a = bkNum(m.az, 0, 360), sat = bkStr(m.sat, 600); if (a !== null) q.az = a; if (sat) q.sat = sat; return q; }).filter(Boolean);
+  if (mk.length) o.marks = mk; return o;
+}
+function bkRv(r) {
+  const t = bkTime(r && r.t), hit = bkNum(r && r.hit, 0, 1), id = (v) => (typeof v === "string" && /^[a-z0-9]{2,8}$/.test(v) ? v : ""); if (!t || hit === null || !id(r.tgt)) return null;
+  const o = { t, num: bkStr(r.num, 12).replace(/[^0-9-]/g, ""), tgt: r.tgt, dec: (Array.isArray(r.dec) ? r.dec : []).map(id).filter(Boolean).slice(0, 3),
+    pick: (Array.isArray(r.pick) ? r.pick : []).filter((k) => Object.hasOwn(RV_D, k)).slice(0, 20), aol: bkStr(r.aol, 200), rank: bkNum(r.rank, 1, 4) || 1, tie: bkNum(r.tie, 0, 3) || 0, hit };
+  if (typeof r.img === "string" && r.img.length < 4e5 && BK_IMG.test(r.img)) o.img = r.img;
+  if (/^[0-9a-f]{8}-\d{1,3}$/.test(r.g || "")) o.g = r.g; return o;
+}
+const bkUrl = (blob) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.onerror = () => ok(""); f.readAsDataURL(blob); });
+async function bkMake() {
+  const log1 = readLog(), photos = {};
+  for (const r of log1) if (r.rep && r.rep.ph) { const b = await idbGet(r.id).catch(() => null); if (b) { const u = await bkUrl(b); if (BK_IMG.test(u)) photos[r.id] = u; } }
+  return { ce5backup: 1, made: Date.now(), callsign, log: log1, rv: rvRead(), photos };
+}
+$("bdBackup").onclick = async () => {
+  sfx("key"); const o = await bkMake(); if (!o.log.length && !o.rv.length) return bkSay(tx("NOTHING TO BACK UP YET"));
+  const d = new Date(), two = (v) => String(v).padStart(2, "0"), name = "ce5-backup-" + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + ".txt";
+  const file = new File([JSON.stringify(o)], name, { type: "text/plain" }), done = () => bkSay(tx("BACKUP MADE") + " \u00b7 " + o.log.length + " " + tx("TRIPS") + " \u00b7 " + name);
+  if (instIos && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: "CE-5 Beacon backup" }).then(done).catch(() => {}); return; }   // an iPhone saves files from the share sheet
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); done();
+};
+async function bkRestore(text) {
+  let o = null; try { o = JSON.parse(text); } catch (e) {}
+  if (!o || o.ce5backup !== 1 || !Array.isArray(o.log)) return bkSay(tx("THAT FILE IS NOT A BEACON BACKUP"));
+  const fresh = !readLog().length, L = readLog(), have = new Set(L.map((r) => r.id)), add = [];
+  for (const r of o.log.slice(-200)) { const c = bkTrip(r); if (c && !have.has(c.id)) { have.add(c.id); add.push(c); } }
+  const all = L.concat(add).sort((a, b) => a.t - b.t).slice(-200), kept = new Set(all.map((r) => r.id));
+  let lost = 0;                                                  // photos first: a report must not claim one the browser would not keep
+  for (const r of add) if (r.rep && r.rep.ph) {
+    const u = o.photos && typeof o.photos === "object" && Object.hasOwn(o.photos, r.id) ? o.photos[r.id] : ""; let ok = false;
+    if (kept.has(r.id) && typeof u === "string" && u.length < 8e6 && BK_IMG.test(u)) ok = await fetch(u).then((q) => q.blob()).then((b) => idbPut(r.id, b)).then(() => true, () => false);
+    if (!ok) { delete r.rep.ph; lost++; }
+  }
+  const V = rvRead(), seen = new Set(V.map((r) => r.t + "/" + r.num)), addV = [];
+  for (const r of (Array.isArray(o.rv) ? o.rv : []).slice(-200)) { const c = bkRv(r); if (c && !seen.has(c.t + "/" + c.num)) { seen.add(c.t + "/" + c.num); addV.push(c); } }
+  const allV = V.concat(addV).sort((a, b) => a.t - b.t).slice(-200); for (let i = 0; i < allV.length - 12; i++) delete allV[i].img;
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(all)); } catch (e) { return bkSay(tx("THIS BROWSER'S STORAGE IS FULL")); }
+  const keepV = () => { try { localStorage.setItem(RV_KEY, JSON.stringify(allV)); return true; } catch (e) { return false; } };
+  if (addV.length && !keepV()) { allV.forEach((r) => delete r.img); keepV(); }
+  const cs = bkStr(o.callsign, 24).toUpperCase();
+  if (fresh && cs.length >= 2 && !/[<>&"]/.test(cs)) { callsign = cs; try { localStorage.setItem(NAME_KEY, cs); } catch (e) {} }   // a new phone takes the name too
+  openBoard();
+  bkSay(tx("RESTORED") + " \u00b7 " + add.filter((r) => kept.has(r.id)).length + " " + tx("TRIPS") + " \u00b7 " + addV.length + " " + tx("REMOTE VIEWING") + (lost ? " \u00b7 " + lost + " " + tx("PHOTOS COULD NOT BE KEPT") : ""));
+}
+$("bdRestore").onclick = () => { sfx("key"); $("bdRestoreF").value = ""; $("bdRestoreF").click(); };
+$("bdRestoreF").onchange = (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (f.size > 6e7) return bkSay(tx("THAT FILE IS NOT A BEACON BACKUP"));
+  f.text().then(bkRestore).catch(() => bkSay(tx("THAT FILE IS NOT A BEACON BACKUP")));
+};
 /* ---------------- your nights: how many, how many in a row ----------------
    Counted from the device log by local calendar day. A streak is unbroken nights ending tonight or last night. */
 function nightStats(L) {
@@ -8943,13 +9029,16 @@ function lastDays(byDay, n) {                                    // {YYYY-MM-DD:
   return out.some((r) => r[1] > 0) ? out : [];
 }
 function tripDays(trips) { const o = {}; for (const x of trips || []) { if (!x.t) continue; const k = new Date(x.t).toISOString().slice(0, 10); o[k] = (o[k] || 0) + 1; } return o; }
+let bdAllMine = false;                                          // v100: the log holds 200 trips but the card only ever showed twelve
 function openBoard() {
   $("settings").classList.add("hide"); $("info").classList.add("hide");
   $("bdName").value = callsign;
   const L = readLog().slice().reverse();
   const tot = L.reduce((a, r) => a + (r.ly || 0), 0), far = L.reduce((a, r) => Math.max(a, r.ly || 0), 0);
   $("bdMine").innerHTML = '<div class="setStat">' + L.length + " TRIP" + (L.length === 1 ? "" : "S") + " \u00b7 " + (tot ? fmtLy(tot) : "0 LY") +
-    " ALL TOLD \u00b7 FARTHEST " + (far ? fmtLy(far) : "\u2014") + "</div>" + nightsHtml(L) + bdRows(L.slice(0, 12), true);
+    " ALL TOLD \u00b7 FARTHEST " + (far ? fmtLy(far) : "\u2014") + "</div>" + nightsHtml(L) + bdRows(bdAllMine ? L : L.slice(0, 12), true) +
+    (L.length > 12 ? '<div class="bdBtns"><span class="setBtn" id="bdMore" role="button" tabindex="0">' + tx(bdAllMine ? "SHOW THE NEWEST 12" : "SHOW ALL MY TRIPS") + " \u00b7 " + L.length + "</span></div>" : "");
+  if ($("bdMore")) $("bdMore").onclick = () => { const y = $("boardCard").scrollTop; bdAllMine = !bdAllMine; sfx("key"); openBoard(); $("boardCard").scrollTop = bdAllMine ? y : 0; };
   if (L.length && L[0].id && Date.now() - L[0].t < 600000 && !L[0].rep && !L[0].repAsk) {   // just landed: the sighting report first, once (v75)
     const id = L[0].id, LL = readLog(), tt = LL.find((x) => x.id === id);
     if (tt) { tt.repAsk = 1; try { localStorage.setItem(LOG_KEY, JSON.stringify(LL)); } catch (e) {} }
@@ -9018,7 +9107,7 @@ function openBoard() {
       if (last.length) h += '<div class="setLbl" style="margin-top:10px">LATEST TRIPS</div>' + bdRows(last);
       const v = b && b.visits;
       if (v && v.total) {
-        const today = new Date().toISOString().slice(0, 10);
+        const dd = new Date(), today = dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
         h += '<div class="setStat">SEEN BY ' + v.total + ' DEVICE-DAY' + (v.total === 1 ? "" : "S") + ' ALL TOLD \u00b7 ' + ((v.days && v.days[today]) || 0) + ' TODAY (ONE COUNT PER DEVICE PER DAY, PLUS THE LANGUAGE THE CONSOLE WAS SET TO)</div>';
       }
       if (b && b.updated) h += '<div class="setStat">BOARD WRITTEN ' + bdWhen(Date.parse(b.updated)) + '</div>';
@@ -9332,17 +9421,30 @@ function fixCounts() {                                           // the labels w
     for (const n of (l.querySelector(".setRaw") || l).childNodes) if (n.nodeType === 3 && n.nodeValue.includes(from)) n.nodeValue = n.nodeValue.replace(from, String(to));
   };
   if (typeof EXOPLANETS !== "undefined") fix("ckExo", "17", EXOPLANETS.length);
-  if (typeof SKY_SITES !== "undefined") fix("ckSites", "12", SKY_SITES.filter((q) => !q.claim).length);
+  if (typeof SKY_SITES !== "undefined") fix("ckSites", "12", SKY_SITES.filter((q) => !q.claim).length - 3);   // three are named before "AND n MORE"
 }
 function loadDict() {
   if (uiLang === "en") { langDict = null; langDictFor = "en"; walkTranslate(); return; }
   if (langDictFor === uiLang && langDict) { walkTranslate(); return; }
   const want = uiLang;                                          // two quick switches: only the last one may land
-  fetch("lang/" + uiLang + ".json?v=12")
+  fetch("lang/" + uiLang + ".json?v=13")
     .then((r) => { if (!r.ok) throw 0; return r.json(); })
-    .then((d) => { if (uiLang !== want) return; langDict = d; langDictFor = want; walkTranslate(); ntRender(); })
+    .then((d) => { if (uiLang !== want) return; langDict = d; langDictFor = want; walkTranslate(); ntRender(); remShow(); })
     .catch(() => { if (uiLang !== want) return; langDict = null; walkTranslate(); });
 }
+/* replay, tone, send, card, mark, retarget */
+const RUN_KEYS = {
+  en: ["Replay", "Tone", "Send", "Card", "Mark", "Retarget"],
+  es: ["Repetir", "Tono", "Enviar", "Tarjeta", "Marcar", "Redirigir"],
+  pt: ["Repetir", "Tom", "Enviar", "Cartão", "Marcar", "Redirecionar"],
+  fr: ["Rejouer", "Ton", "Envoyer", "Carte", "Marquer", "Recibler"],
+  de: ["Wiederholen", "Ton", "Senden", "Karte", "Markieren", "Ziel ändern"],
+  ru: ["Повтор", "Тон", "Отправить", "Карточка", "Отметка", "Сменить цель"],
+  zh: ["重播", "音调", "发送", "卡片", "标记", "重新定位"],
+  ja: ["リプレイ", "トーン", "送信", "カード", "マーク", "再設定"],
+  hi: ["दोबारा चलाएँ", "टोन", "भेजें", "कार्ड", "निशान", "लक्ष्य बदलें"],
+  ar: ["إعادة", "نغمة", "إرسال", "بطاقة", "علامة", "تغيير الهدف"]
+};
 function applyLang() {
   document.documentElement.lang = uiLang || "en";               // Arabic was being laid out left to right
   document.documentElement.dir = uiLang === "ar" ? "rtl" : "ltr";
@@ -9368,6 +9470,7 @@ function applyLang() {
   const go = document.querySelector("#bEngage .lbl.go"), st = document.querySelector("#bEngage .lbl.stop");
   if (go) go.textContent = tr("start"); if (st) st.textContent = tr("stop");
   if (phase === "chart") $("phaseTxt").textContent = tr("chart");
+  ["bReplay", "bTone", "bSend", "bCard", "bMark", "bTarget"].forEach((id, i) => { $(id).textContent = (RUN_KEYS[uiLang] || RUN_KEYS.en)[i]; });
   fitHud();
   const secs = document.querySelectorAll("#setCard .setSec"), names = L10N.secs[uiLang] || L10N.secs.en;
   secs.forEach((el, i) => { if (names[i]) el.textContent = names[i]; });
@@ -9448,6 +9551,10 @@ function writeSettings() {
   const d = { S, sel: selected.id };
   let previous;
   try { previous = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+  if (roomOwn !== null) {                                        // in someone's room: S is the host's, so only your own saved one is kept
+    if (!previous || !previous.S) return;
+    d.S = previous.S; d.sel = previous.sel;
+  }
   const spot = targetIsMine ? TARGET : previous && previous.target;
   if (validSpot(spot)) d.target = { lat: spot.lat, lon: spot.lon };
   localStorage.setItem(SAVE_KEY, JSON.stringify(d));
@@ -9650,6 +9757,7 @@ function resetSettings() {
   clearTimeout(autoSaveT); autoSaveT = 0;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   for (const k of Object.keys(S_FACTORY)) S[k] = JSON.parse(JSON.stringify(S_FACTORY[k]));
+  settingsOnce();
   applySystems(); applySky(); applyS(); applyScreen(); applyMute();
   $("saveStat").textContent = "SETTINGS BACK TO THE BENCH DEFAULTS";
   log("SETTINGS BACK TO THE BENCH DEFAULTS", "cy");
@@ -9702,7 +9810,7 @@ function applyS() {                                             // push S into e
   set("rFly", 27 - S.flyby); txt("vFly", S.flyby.toFixed(1));
   set("selEarth", S.earthSrc); set("rCloud", Math.round(S.cloudA * 100)); txt("vCloud", Math.round(S.cloudA * 100));
   set("rCloudSpd", Math.round(S.cloudSpd * 10)); txt("vCloudSpd", S.cloudSpd.toFixed(1));
-  set("selUTime", S.uTime); chk("ckExo", S.exo); chk("ckSites", S.sites); chk("ckPyr", S.pyr); chk("ckNukes", !!S.nukes); chk("ckAges", S.ages); chk("ckTimeline", !!S.timeline);
+  set("selUTime", S.uTime); chk("ckExo", S.exo); chk("ckSites", S.sites); chk("ckPyr", S.pyr); chk("ckNukes", !!S.nukes); chk("ckAurora", S.aurora !== false); chk("ckAges", S.ages); chk("ckTimeline", !!S.timeline);
   set("rOrigin", 3.5 - S.originMul); txt("vOrigin", S.originMul.toFixed(1));
   set("rDive", 2.5 - S.diveMul); txt("vDive", S.diveMul.toFixed(1));
   set("selDetail", S.detail); chk("ckPolaris", S.polaris); chk("ckBridge", S.bridge); set("rBridge", S.bridgeSec); txt("vBridge", S.bridgeSec); set("rIdle", S.idleBack); txt("vIdle", S.idleBack); set("selBridgeSnd", S.bridgeSnd); set("selBridgeLook", S.bridgeLook); set("selBridgeStyle", S.bridgeStyle); set("rBridgeVol", S.bridgeVol); txt("vBridgeVol", S.bridgeVol); chk("ckSun", S.sun); chk("ckMoon", S.moon); chk("ckJwst", S.jwst); chk("ckHubble", S.hubble); chk("ckVoyager", S.voyager); chk("ckStarman", S.starman);
@@ -10002,7 +10110,7 @@ function roomLoad() {
   if (roomLoadP) return roomLoadP;
   const one = (src) => new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
   roomLoadP = (window.Peer ? Promise.resolve() : one("vendor/peerjs/peerjs.min.js?v=1"))
-    .then(() => window.ROOM ? null : one("room.js?v=2"))
+    .then(() => window.ROOM ? null : one("room.js?v=3"))
     .then(roomWire)
     .catch(() => { roomLoadP = null; log("THE ROOM CODE COULD NOT LOAD \u00b7 CHECK THE CONNECTION", "alert"); throw new Error("room load"); });
   return roomLoadP;
@@ -10013,7 +10121,7 @@ function roomWire() {
     if (st === "hosting") log(tx("ROOM") + " " + x + " \u00b7 " + tx("OPEN \u00b7 READ THE FOUR LETTERS OUT \u00b7 YOU LEAD"), "cy");
     else if (st === "joined") log(tx("IN ROOM") + " " + x + " \u00b7 " + tx("THE HOST STARTS"), "cy");
     else if (st === "peers") log(x + " " + tx(x === 1 ? "PHONE IN THE ROOM" : "PHONES IN THE ROOM"), "cy");
-    else if (st === "lost") log("ROOM LOST \u00b7 RUNNING ON ITS OWN", "alert");
+    else if (st === "lost") { log("ROOM LOST \u00b7 RUNNING ON ITS OWN", "alert"); if (phase === "chart") roomOwnBack(); roomRejoin(ROOM.code, 0); }
     else if (st === "left") { log("LEFT THE ROOM", "cy"); roomOwnBack(); }
     document.body.classList.toggle("follower", roomFollow());
     roomStat();
@@ -10038,6 +10146,17 @@ function roomTake(code) {                                        // apply a pack
   roomFactory();
   if (o) { delete o.t; delete o.d; setupApply(o, true); } else { applySystems(); applySky(); applyS(); applyScreen(); }
 }
+let roomRejT = 0;                                                // v100: a field with one bar drops the link; try again a few times before giving up
+function roomRejoin(code, k) {
+  clearTimeout(roomRejT); roomRejT = 0;
+  if (!code) return;
+  if (k >= 5) return log(tx("COULD NOT GET BACK INTO ROOM") + " " + code + " \u00b7 " + tx("ASK THE HOST FOR THE LETTERS"), "alert");
+  roomRejT = setTimeout(() => {
+    roomRejT = 0; if (!window.ROOM || ROOM.ok || ROOM.busy) return;
+    if (!navigator.onLine) return roomRejoin(code, k + 1);
+    ROOM.join(code).then(() => roomStat()).catch(() => { if (!ROOM.ok && !ROOM.busy && !roomRejT) roomRejoin(code, k + 1); });
+  }, [3000, 6000, 12000, 20000, 30000][k]);
+}
 function roomOwnBack() { if (roomOwn === null) return; const own = roomOwn; roomOwn = null; roomTake(own); }
 function roomFollowSetup(m) {
   if (typeof m.setup === "string") { try { if (roomOwn === null) roomOwn = setupPack(); roomTake(m.setup); } catch (e) {} }
@@ -10045,7 +10164,7 @@ function roomFollowSetup(m) {
   if (typeof m.all === "boolean" && m.all !== allChannels) $("bAll").onclick();
 }
 function roomAnchor(at) { if (at) t0 = performance.now() - Math.max(0, ROOM.now() - at); }
-function roomEngage() { roomDriven = true; try { engage(); } finally { roomDriven = false; } }
+function roomEngage() { cardsShut(); roomDriven = true; try { engage(); } finally { roomDriven = false; } }
 function roomCatchUp(p) {                                        // walk the space stages forward until we stand where the host stands
   for (let k = 0; k < 16 && phase !== p && SPACE_STAGES.indexOf(phase) >= 0; k++) {
     const next = stageAfter(phase);
@@ -10140,7 +10259,7 @@ function schedGo(late) {
   schedArmed = false; schedClose(true);
   if (phase !== "chart") { log(tx("THE GROUP SESSION STARTED WHILE THIS PHONE WAS ALREADY FLYING"), "alert"); return; }
   if (roomFollow()) { log(tx("THE HOST STARTS") + " · " + tx("YOU ARE IN ROOM") + " " + ROOM.code, "cy"); return; }
-  engage();
+  cardsShut(); engage();
   if (phase === "chart") return;
   if (late > 2000) {
     schedLate = late; schedLateT = Date.now(); schedSeen = ""; clearInterval(schedWalk); schedWalk = setInterval(schedStep, 40);
@@ -10259,17 +10378,17 @@ $("roomPick").addEventListener("click", (e) => { if (e.target === $("roomPick"))
 $("bRoomHost").onclick = () => {
   if (window.ROOM && ROOM.ok) return;
   if (!navigator.onLine) return log("A ROOM NEEDS THE INTERNET", "alert");
-  $("roomStat").textContent = tx("OPENING A ROOM\u2026");
+  clearTimeout(roomRejT); roomRejT = 0; $("roomStat").textContent = tx("OPENING A ROOM\u2026");
   roomLoad().then(() => ROOM.host()).then(() => { $("roomCode").value = ""; roomStat(); }).catch(() => { log("COULD NOT OPEN A ROOM \u00b7 THE RELAY DID NOT ANSWER", "alert"); roomStat(); });
 };
 $("bRoomJoin").onclick = () => {
   const c = $("roomCode").value.toUpperCase().replace(/[^A-Z]/g, "");
   if (c.length !== 4) return log("A ROOM CODE IS FOUR LETTERS", "alert");
   if (!navigator.onLine) return log("A ROOM NEEDS THE INTERNET", "alert");
-  $("roomStat").textContent = tx("JOINING\u2026") + " " + c;
+  clearTimeout(roomRejT); roomRejT = 0; $("roomStat").textContent = tx("JOINING\u2026") + " " + c;
   roomLoad().then(() => ROOM.join(c)).then(() => roomStat()).catch(() => { log(tx("NO ROOM") + " " + c + " \u00b7 " + tx("CHECK THE LETTERS WITH THE HOST"), "alert"); roomStat(); });
 };
-$("bRoomLeave").onclick = () => { if (window.ROOM) ROOM.leave(); document.body.classList.remove("follower"); roomStat(); };
+$("bRoomLeave").onclick = () => { clearTimeout(roomRejT); roomRejT = 0; if (window.ROOM) ROOM.leave(); roomOwnBack(); document.body.classList.remove("follower"); roomStat(); };
 $("roomCode").oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); };
 $("roomCode").onkeydown = (e) => { if (e.key === "Enter") $("bRoomJoin").onclick(); };
 
@@ -10562,8 +10681,8 @@ function remSyncSpot() {
   navigator.serviceWorker.ready.then((sw) => { if (sw && sw.active) sw.active.postMessage({ remind: { la, lo, keepLast: true } }); }).catch(() => {});
 }
 function remShow(msg) {
-  const b = $("bNtRemind"); if (b) b.textContent = remOn() ? "GOOD-NIGHT REMINDER: ON \u00b7 TAP TO STOP" : "REMIND ME ON GOOD NIGHTS";
-  if (msg !== undefined && $("ntRemSay")) $("ntRemSay").textContent = msg;
+  const b = $("bNtRemind"); if (b) b.textContent = tx(remOn() ? "GOOD-NIGHT REMINDER: ON \u00b7 TAP TO STOP" : "REMIND ME ON GOOD NIGHTS");
+  if (msg !== undefined && $("ntRemSay")) $("ntRemSay").textContent = tx(msg);
 }
 async function remToggle() {
   const sw = navigator.serviceWorker ? await navigator.serviceWorker.ready.catch(() => null) : null;
@@ -10798,7 +10917,7 @@ function ntFinderRender(o, j, now) {
   range.max = Math.ceil((end - start) / NT_STEP);
   range.value = Math.round((t - start) / NT_STEP);
   $("ntLabel").textContent = tx("SKY PREVIEW");
-  const clock = new Date(t).toLocaleString(uiLang, {weekday:"short", hour:"2-digit", minute:"2-digit"});
+  const clock = new Date(t).toLocaleString(uiLang === "en" ? [] : [uiLang], {weekday:"short", hour:"2-digit", minute:"2-digit"});
   $("ntClock").textContent = clock;
   range.setAttribute("aria-valuetext", clock);
   $("ntReset").textContent = tx(j.best ? "BEST WINDOW" : "RESET");
@@ -11060,6 +11179,18 @@ function rvSeal() {                                              // the judge: b
   if (!keep()) { L.forEach((r) => delete r.img); if (!keep()) log("REMOTE VIEWING: THIS BROWSER'S STORAGE IS FULL \u00b7 THIS SESSION COULD NOT BE ADDED TO YOUR RECORD", "alert"); }   // full: drop the sketches, keep the scores
   log("REMOTE VIEWING " + rv.num + " · " + (rv.hit === 1 ? "A HIT" : rv.hit ? "A SHARED FIRST PLACE" : "RANKED " + rv.rank + " OF 4") + " · " + RV_T[rv.tgt].name, "cy");
 }
+/* v100: the sessions you already sealed. The record kept twelve sketches with no way to look at them; now each one reopens its reveal. */
+function rvPastRows() {
+  return rvRead().map((r) => ({ r, i: RV_T.findIndex((t) => t.id === r.tgt) })).filter((x) => x.i >= 0).reverse();
+}
+function rvPastKey() { const k = rvPastRows().length; return k ? '<span class="setBtn" id="bRvPast" role="button" tabindex="0">YOUR PAST SESSIONS \u00b7 ' + k + "</span>" : ""; }
+function rvPastOpen(r) {                                         // the reveal again, rebuilt from the record: same place, same decoys, same score
+  const at = (id) => RV_T.findIndex((t) => t.id === id), tgt = at(r.tgt); if (tgt < 0) return;
+  const dec = (Array.isArray(r.dec) ? r.dec : []).map(at).filter((i) => i >= 0), pick = (Array.isArray(r.pick) ? r.pick : []).filter((k) => RV_D[k]);
+  rv = { step: 6, old: true, tgt, dec, num: String(r.num || "").replace(/[^0-9-]/g, ""), pick, aol: String(r.aol || ""), t: r.t, grp: r.g || "", rank: +r.rank || 1, tie: +r.tie || 0, hit: r.hit,
+    img: /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(r.img || "") ? r.img : "", all: [tgt].concat(dec).map((i) => ({ i, sc: rvScore(pick, RV_T[i]) })) };
+  rvRender();
+}
 function rvRender() {
   const B = $("rvBody"), st = rv.step; let h = "", next = "NEXT";
   clearInterval(rvCool); rvCool = 0;
@@ -11075,6 +11206,15 @@ function rvRender() {
         '<div class="rvChips"><span class="setBtn" id="bRvSolo" role="button">NO THANKS, A SESSION OF MY OWN</span></div><p id="rvGrpMsg" class="rvDim"></p>' + h;
       next = "BEGIN THE GROUP SESSION";
     } else h += '<div class="rvChips"><span class="setBtn" id="bRvGroup" role="button">INVITE OTHERS: ONE TARGET FOR THE WHOLE GROUP</span></div><p id="rvGrpMsg" class="rvDim"></p>';
+    h += '<div class="rvChips">' + rvPastKey() + "</div>";
+  } else if (st === 7) {
+    h = "<p>YOUR PAST SESSIONS, NEWEST FIRST. TAP ONE TO SEE ITS PLACE AGAIN. THE LAST TWELVE KEEP THEIR SKETCH.</p>" + '<div id="rvPastList">' +
+      rvPastRows().map((x, k) => '<button type="button" class="rvPastRow" data-k="' + k + '">' +
+        (/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x.r.img || "") ? '<img alt="" src="' + x.r.img + '">' : "<i></i>") +
+        "<span><b>" + RV_T[x.i].name + "</b><br>" + new Date(x.r.t).toLocaleDateString() + " \u00b7 " +
+        (x.r.hit === 1 ? "A HIT" : x.r.hit ? "SHARED FIRST" : "RANKED " + (+x.r.rank || "?") + " OF 4") + (x.r.g ? " \u00b7 GROUP" : "") + "</span></button>").join("") + "</div>" +
+      '<p class="rvRec">YOUR RECORD: ' + rvRecord() + "</p>";
+    next = "BEGIN A NEW SESSION";
   } else if (st === 1) {
     h = (rv.grp ? '<p class="rvDim">GROUP SESSION \u00b7 EVERYONE WITH THE LINK HAS THIS SAME NUMBER</p>' : "") +
       "<p>YOUR TARGET IS SEALED. NOBODY HERE KNOWS IT YET, NOT EVEN THE SCREEN.</p><div class=\"rvNum\">" + rv.num + "</div>" +
@@ -11096,7 +11236,7 @@ function rvRender() {
     next = "SEAL IT AND JUDGE";
   } else {
     const t = RV_T[rv.tgt];
-    h = '<div class="rvScore">' + (rv.hit === 1 ? "A HIT · THE TARGET RANKED FIRST OF 4" : rv.hit ? "A SHARED FIRST PLACE · TIED WITH " + rv.tie + " DECOY" + (rv.tie === 1 ? "" : "S") : "RANKED " + rv.rank + " OF 4 · NOT A HIT THIS TIME") + "</div>" +
+    h = (rv.old ? '<p class="rvDim">SESSION ' + rv.num + " \u00b7 " + new Date(rv.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + "</p>" : "") + '<div class="rvScore">' + (rv.hit === 1 ? "A HIT · THE TARGET RANKED FIRST OF 4" : rv.hit ? "A SHARED FIRST PLACE · TIED WITH " + rv.tie + " DECOY" + (rv.tie === 1 ? "" : "S") : "RANKED " + rv.rank + " OF 4 · NOT A HIT THIS TIME") + "</div>" +
       "<p>THE TARGET WAS: <b>" + t.name + "</b></p>" +
       '<div class="rvPair"><figure>' + rvMap(t) + "<figcaption>THE PLACE</figcaption></figure>" +
       (rv.img ? '<figure><img class="rvMine" alt="Your sketch" src="' + rv.img + '"><figcaption>YOUR SKETCH</figcaption></figure>' : "") + "</div>" +
@@ -11105,13 +11245,15 @@ function rvRender() {
       '<p class="rvDim">THE JUDGE\'S SCORES (FIGURE OF MERIT: HOW MUCH OF EACH PLACE YOU GOT, TIMES HOW MUCH OF WHAT YOU SAID FITS IT): ' + rv.all.map((x) => RV_T[x.i].name + " " + Math.round(x.sc * 100) + "%").join(" · ") + "</p>" +
       '<p class="rvRec">YOUR RECORD: ' + rvRecord() + '</p>' +
       (rv.grp ? '<p class="rvDim">GROUP SESSION ' + rv.num + ' \u00b7 EVERYONE IN THE GROUP HAD THIS SAME TARGET: COMPARE NOW</p>' : "") +
-      '<div class="rvChips"><span class="setBtn" id="bRvShare" role="button">SHARE THIS RESULT AS A PICTURE</span></div><p id="rvShareMsg" class="rvDim"></p>' +
+      '<div class="rvChips"><span class="setBtn" id="bRvShare" role="button">SHARE THIS RESULT AS A PICTURE</span>' + rvPastKey() + '</div><p id="rvShareMsg" class="rvDim"></p>' +
       '<p class="rvDim">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · YOUR SESSIONS STAY ON THIS DEVICE UNLESS YOU SHARE ONE</p>';
     next = "A NEW SESSION";
   }
   B.innerHTML = h;
   $("bRvNext").textContent = next;
-  $("bRvBack").classList.toggle("hide", st < 2 || st === 6);
+  $("bRvBack").classList.toggle("hide", st < 2 || (st === 6 && !rv.old));
+  if ($("bRvPast")) $("bRvPast").onclick = () => { sfx("key"); rv = { step: 7 }; rvRender(); };
+  if (st === 7) $("rvPastList").onclick = (e) => { const b = e.target.closest(".rvPastRow"), x = b && rvPastRows()[+b.dataset.k]; if (x) { sfx("key"); rvPastOpen(x.r); } };
   if (st === 3) {
     $("rvAol").value = rv.aol;
     $("rvAol").oninput = (e) => { rv.aol = e.target.value.slice(0, 200); };
@@ -11225,7 +11367,13 @@ try { if (!localStorage.getItem("ce5.rvkey.v1")) $("bRv").classList.add("new"); 
 $("bRvClose").onclick = rvClose;
 if (rvGroup) setTimeout(() => { if (rv.step === 0 || rv.step === 6) { rv = { step: 0 }; rvOpen(); } }, 1800);   // a group link opens straight onto the invitation
 $("rvPick").addEventListener("click", (e) => { if (e.target === $("rvPick")) rvClose(); });
-$("bRvBack").onclick = () => { if (rv.step >= 2 && rv.step <= 5) { rv.step--; sfx("key"); rvRender(); } };
+$("bRvBack").onclick = () => {
+  if (rv.step >= 2 && rv.step <= 5) rv.step--;
+  else if (rv.step === 6 && rv.old) rv = { step: 7 };
+  else if (rv.step === 7) rv = { step: 0 };
+  else return;
+  sfx("key"); rvRender();
+};
 $("bRvNext").onclick = () => {
   sfx("key");
   if (rv.step === 0) {
@@ -11234,7 +11382,7 @@ $("bRvNext").onclick = () => {
   }
   else if (rv.step === 3 && !rv.pick.length) { $("rvMsg").textContent = "PICK AT LEAST ONE IMPRESSION. ANY THAT COMES IS FINE."; return; }
   else if (rv.step === 5) rvSeal();
-  else if (rv.step === 6) rvNew();
+  else if (rv.step === 6 || rv.step === 7) rvNew();
   else rv.step++;
   rvRender();
 };
@@ -11286,6 +11434,7 @@ $("selUTime").onchange = (e) => (S.uTime = +e.target.value);
 $("ckExo").onchange = (e) => (S.exo = e.target.checked);
 $("ckSites").onchange = (e) => (S.sites = e.target.checked);
 $("ckPyr").onchange = (e) => (S.pyr = e.target.checked);
+$("ckAurora").onchange = (e) => { S.aurora = e.target.checked; earthRef.dirty = true; };
 $("ckNukes").onchange = (e) => { S.nukes = e.target.checked; if (S.nukes) log("EVERY KNOWN TEST SITE IN RED \u00b7 LEAN IN FOR THE NAMES \u00b7 TAP ONE", "rd"); };
 applyScreen();
 $("ckNow").onchange = (e) => (S.bNow = e.target.checked);
@@ -11300,9 +11449,12 @@ $("rPhoto").oninput = (e) => { S.pHold = 5.5 - +e.target.value; $("vPhoto").text
 
 /* boot log */
 const restored = loadSettings();
+settingsOnce();
+function settingsOnce() {                                        // one-time moves for saved setups; also after RESET, or the next load would undo your changes
 if (S.glDef !== 2) { S.gl = true; S.glDef = 2; }
 if (S.rndDef !== 1) { S.shipRnd = true; S.rndDef = 1; }
 if (S.routeDef !== 1) { S.polaris = false; S.moon = false; S.jwst = false; S.hubble = false; S.voyager = false; S.iss = false; S.starlink = false; S.starman = false; S.sun = true; S.routeDef = 1; }   // 09-04: the journey goes through Sol alone by default (his ask); once for saved setups   // 09-04: RANDOM ship speeds are the default (his ask); saved setups come along once                // 09-04: the WebGL Earth is the default now (his tablet verdict); saves from the test week come along once, then the switch is theirs
+}
 const sysParam = (location.search.match(/[?&]s=([a-z0-9]+)/) || [])[1];   // a shared card opens on its own system (09-04)
 if (sysParam) { const so = [...SYSTEMS, ...MODES].find((x) => x.id === sysParam); if (so) { try { pickDeparture(so, true); } catch (e) {} } }
 const setupParam = (location.search.match(/[?&]c=([^&#]+)/) || [])[1];   // a whole tuning, handed over in a link
@@ -11407,6 +11559,9 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
     ["info", () => { sfx("cover"); $("info").classList.add("hide"); }],
     ["settings", () => { sfx("cover"); $("settings").classList.add("hide"); }]
   ];
+  cardsShut = () => {                                            // each card's own way out, so a half-written report is kept
+    for (const [id, fn] of CLOSE_MAP) for (let k = 0; k < 3 && $(id) && !$(id).classList.contains("hide"); k++) fn();
+  };
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       for (const [id, fn] of CLOSE_MAP) {
@@ -11430,6 +11585,6 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
   $("siteCard").addEventListener("pointercancel", () => { swOn = false; }, { passive: true });
 })();
 </script>
-<script src="astral.js?v=1"></script>
+<script src="astral.js?v=2"></script>
 </body>
 </html>

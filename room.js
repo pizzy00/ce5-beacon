@@ -41,17 +41,21 @@ window.ROOM = (() => {
     R.leave(); R.busy = true;
     let tries = 0;
     const attempt = () => {
-      const code = mkCode(); peer = mkPeer(ID(code));
-      peer.on("open", () => { R.code = code; R.role = "host"; R.ok = true; R.busy = false; state("hosting", code); res(code); });
+      const code = mkCode(), p = peer = mkPeer(ID(code)); let wait = 2000, again = 0;
+      const back = () => { again = 0; if (p === peer && !p.destroyed && p.disconnected) { try { p.reconnect(); } catch (e) {} } };
+      peer.on("open", () => { wait = 2000; if (R.ok) return; R.code = code; R.role = "host"; R.ok = true; R.busy = false; state("hosting", code); res(code); });
       peer.on("connection", (c) => {
         conns.push(c); wire(c);
         c.on("open", () => { R.peers = conns.length; state("peers", R.peers); if (R.onJoin) { try { R.onJoin(c); } catch (e) {} } });
       });
       peer.on("error", (e) => {
-        if (e && e.type === "unavailable-id" && tries++ < 5) { try { peer.destroy(); } catch (x) {} attempt(); return; }   // that code is taken: roll again
-        if (!R.ok) { R.busy = false; rej(e); } else state("lost");
+        if (e && e.type === "unavailable-id" && tries++ < 5) { peer = null; try { p.destroy(); } catch (x) {} attempt(); return; }   // that code is taken: roll again
+        if (p === peer && !R.ok) { R.busy = false; rej(e); }     // once open, an error here is only the introduction server: the phones stay linked
       });
-      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+      peer.on("disconnected", () => {                               // back to the server so new phones can join: not in a tight loop, and not after leaving
+        if (p !== peer || again) return;
+        again = setTimeout(back, wait); wait = Math.min(wait * 2, 30000);
+      });
     };
     attempt();
   });
@@ -81,6 +85,6 @@ window.ROOM = (() => {
     } catch (e) {}
   };
   R.now = () => Date.now() + offset;
-  R.leave = () => { const had = R.ok; try { if (peer) peer.destroy(); } catch (e) {} peer = null; reset(); if (had) state("left"); };
+  R.leave = () => { const had = R.ok, p = peer; peer = null; try { if (p) p.destroy(); } catch (e) {} reset(); if (had) state("left"); };
   return R;
 })();

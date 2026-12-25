@@ -3,7 +3,7 @@
    and the two data files are all held locally. Live things (the travellers board, the satellite
    tiles of your own roof) are tried on the network first and simply fall away when there is none. */
 
-const VER = "ce5-v99";
+const VER = "ce5-v100";
 const SHELL = VER + "-shell";
 const LIVE = VER + "-live";
 
@@ -12,14 +12,14 @@ const PRECACHE = [
   "./",
   "./index.html",
   "./stats.html",
-  "./astral.js?v=1",
-  "./styles.css?v=55",
+  "./astral.js?v=2",
+  "./styles.css?v=56",
   "./manifest.json",
   "./vendor/leaflet/leaflet.js?v=1",
   "./vendor/leaflet/leaflet.min.css?v=1",
   "./vendor/three/three.min.js?v=1",
   "./bridge.js?v=3",
-  "./room.js?v=2",
+  "./room.js?v=3",
   "./earthgl.js?v=2",
   "./vendor/peerjs/peerjs.min.js?v=1",
   "./audio/bridge.ogg",
@@ -55,7 +55,7 @@ self.addEventListener("install", (e) => {
       const worker = () => (q.length ? c.add(new Request(new URL(q.shift(), self.registration.scope), {cache:"reload"})).catch(() => null).then(worker) : Promise.resolve());
       return Promise.all([worker(), worker(), worker(), worker()]).then(async () => {
         // A failed essential download must not evict the last working offline version.
-        for (const key of ["./", "./styles.css?v=55", "./astral.js?v=1", "./vendor/leaflet/leaflet.js?v=1"]) {
+        for (const key of ["./", "./styles.css?v=56", "./astral.js?v=2", "./vendor/leaflet/leaflet.js?v=1"]) {
           if (!await c.match(key)) throw new Error("Incomplete offline install");
         }
       });
@@ -118,6 +118,27 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(self.clients.matchAll({ type: "window" }).then((L) => (L.length ? L[0].focus() : self.clients.openWindow("./"))));
 });
 
+/* v100: phones ask for sound in pieces (a Range request). The cache holds whole files, so cut the piece here; a clip not held yet is fetched
+   whole once, kept, and then cut. Safari will not play a whole file where it asked for a piece. */
+async function ranged(req) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  if (!m || (!m[1] && !m[2])) return fetch(req);
+  const shell = await caches.open(SHELL);
+  let hit = await shell.match(req.url);
+  if (!hit) {
+    try {
+      const res = await fetch(req.url);
+      if (res.status !== 200) return res;
+      hit = res.clone(); await shell.put(req.url, res).catch(() => {});
+    } catch (e) { hit = await shell.match(req.url, { ignoreSearch: true }); if (!hit) return Response.error(); }
+  }
+  const type = hit.headers.get("content-type") || "application/octet-stream", b = await hit.blob(), size = b.size;
+  const from = m[1] ? +m[1] : Math.max(0, size - +m[2]), to = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (from >= size || from > to) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+  return new Response(b.slice(from, to + 1, type), { status: 206, headers: { "Content-Type": type, "Accept-Ranges": "bytes",
+    "Content-Length": String(to - from + 1), "Content-Range": "bytes " + from + "-" + to + "/" + size } });
+}
+
 function isLive(url) {                                           // the board and the maps: always try the sky first
   return /api\.github\.com|raw\.githubusercontent\.com|nominatim|arcgisonline|tile\./.test(url);
 }
@@ -174,6 +195,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  if (url.startsWith(self.registration.scope) && req.headers.has("range")) { e.respondWith(ranged(req)); return; }
   if (url.startsWith(self.registration.scope)) {
     e.respondWith(
       caches.open(SHELL).then(async (shell) => {
