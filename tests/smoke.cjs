@@ -21,7 +21,7 @@ srv.listen(0,'127.0.0.1',async()=>{
  await p.addInitScript(()=>{localStorage.setItem('ce5.guide.v1','1');localStorage.setItem('ce5.check.v1','1')});
  await p.goto(url+'?noopen&lang=en',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>navigator.serviceWorker.controller);
- const count=await p.evaluate(async()=>(await(await caches.open('ce5-v99-shell')).keys()).length);
+ const count=await p.evaluate(async()=>(await(await caches.open((await caches.keys()).find(k=>/^ce5-v\d+-shell$/.test(k)))).keys()).length);
  console.log('cache count',count);assert.ok(count>=112);
  await p.waitForFunction(()=>typeof phase!=='undefined'&&phase==='chart');
  await p.waitForTimeout(1500);
@@ -74,7 +74,7 @@ srv.listen(0,'127.0.0.1',async()=>{
  await p.waitForTimeout(400);
  await p.evaluate(()=>{ $('bdWipe').click();$('bdWipe').click(); });
  assert.equal(await p.evaluate(()=>readLog().length),0);
- const cacheInfo=()=>p.evaluate(async()=>{const t=await (await (await caches.open('ce5-v99-shell')).match('./')).text();return [t.includes('id="bEngage"'),t.match(/<title>(.*?)<\/title>/i)?.[1]]});
+ const cacheInfo=()=>p.evaluate(async()=>{const t=await (await (await caches.open((await caches.keys()).find(k=>/^ce5-v\d+-shell$/.test(k)))).match('./')).text();return [t.includes('id="bEngage"'),t.match(/<title>(.*?)<\/title>/i)?.[1]]});
  const saved=await p.evaluate(async()=>{
    localStorage.setItem(SAVE_KEY,JSON.stringify({S:{voiceRate:1.1,voiceRateSet:true,skyA:0.9},target:{lat:32,lon:45}}));
    loadSettings();const own=targetIsMine;
