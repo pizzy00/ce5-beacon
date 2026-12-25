@@ -5,6 +5,11 @@ assert.deepEqual(JSON.parse(issue({...trip, note:"private", lat:5}).body), trip)
 assert.equal(issue({...trip, d:"UNKNOWN"}), null);
 assert.equal(issue({id:"visit-2", v:1, l:"fr", day:"2026-12-21"}).title, "VISIT");
 assert.equal(issue({id:"test-1", n:"STAR PILOT", txt:"MORE STARS"}).title, "IDEA");
+const run = {id:"lab-1", lab:1, p:"0123456789abcdef", q:Array(6).fill([3,1]), one:[5,0], two:[5,5]};
+assert.deepEqual(JSON.parse(issue({...run, note:"private", n:"NAME"}).body), run);
+for (const bad of [{p:"x"}, {q:[[3,1]]}, {q:Array(6).fill([3,4])}, {one:[5,"1"]}, {two:null}]) assert.equal(issue({...run, ...bad}), null);
+assert.equal(issue({id:"lab-2", lab:2, k:"a".repeat(32)}).title, "LAB");
+assert.equal(issue({id:"lab-2", lab:2, k:"short"}), null);
 const env = {BOARD_SECRET:"mock", BOARD_LIMIT:{limit:async()=>({success:true})}};
 const send = async (bindings, origin = "https://pizzy00.github.io") => {
   const body = JSON.stringify(trip);

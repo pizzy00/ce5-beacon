@@ -10,10 +10,15 @@ const languages = new Set("en es fr pt de zh ru ja hi ar".split(" "));
 const words = s => typeof s === "string" && /^[A-Z0-9 .'\u2019\u2014·À-ɏ-]+$/u.test(s);
 export function issue(data) {
   if (!data || typeof data.id !== "string" || !/^[a-zA-Z0-9.-]{1,80}$/.test(data.id)) return null;
-  const {id, v, day, l, n, d, txt} = data;
+  const {id, v, day, l, n, d, txt, lab, p, q, one, two, k} = data;
   const format = (title, fields) => ({title, body: JSON.stringify(fields)});
   if (v === 1 && languages.has(l) && typeof day === "string" && /^\d{4}-\d\d-\d\d$/.test(day))
     return format("VISIT", {id, v, day, l});
+  // Light Lab study: counts only, from people who said yes. lab 2 asks for a phone's own rows to be taken off.
+  const pair = c => Array.isArray(c) && c.length === 2 && c.every(x => Number.isInteger(x) && x >= 0 && x <= 5) && c[1] <= c[0];
+  if (lab === 1) return /^[0-9a-f]{16}$/.test(p) && Array.isArray(q) && q.length === 6 && q.every(c => pair(c) && c[0] === 3) && pair(one) && one[0] === 5 && pair(two) && two[0] === 5
+    ? format("LAB", {id, lab, p, q, one, two}) : null;
+  if (lab === 2) return /^[0-9a-f]{32}$/.test(k) ? format("LAB", {id, lab, k}) : null;
   if (!words(n) || n.trim().length < 2 || n.length > 24) return null;
   if (destinations.has(d)) return format("TRIP · " + d, {id, n, d});
   if (words(txt) && txt.trim().length >= 3 && txt.length <= 240)

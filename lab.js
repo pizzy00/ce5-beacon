@@ -161,7 +161,7 @@ window.lab = (() => {
     const c = fl === 2 ? gh.two : be === 1 ? gh.one : gh.q[GAPS.indexOf(gap)]; c[0]++; c[1] += two;
     $("labAsk").classList.add("wait"); $("labAsk").querySelectorAll("button").forEach((b) => { b.disabled = true; }); gh.i++; $("labCount").textContent = gh.i + " / " + gh.D.length;
     if (gh.i < gh.D.length) { gh.t = setTimeout(ghostTrial, 900); return; }
-    const r = { t: Date.now(), q: gh.q, one: gh.one, two: gh.two }; ghostHalt(); try { localStorage.setItem(GKEY, JSON.stringify(ghosts().concat(r).slice(-60))); } catch (e) {} chime(); step = "ghosted"; st = { g: r }; render();
+    const r = { t: Date.now(), q: gh.q, one: gh.one, two: gh.two }; ghostHalt(); try { localStorage.setItem(GKEY, JSON.stringify(ghosts().concat(r).slice(-60))); } catch (e) {} if (live() && study()) queue({ lab: 1, p: study().p, q: r.q, one: r.one, two: r.two }); chime(); step = "ghosted"; st = { g: r }; render();
   }
   const pool = (L) => { const o = { q: GAPS.map(() => [0, 0]), one: [0, 0], two: [0, 0] }; for (const r of L) { r.q.forEach((c, i) => { o.q[i][0] += c[0]; o.q[i][1] += c[1]; }); for (const k of ["one", "two"]) { o[k][0] += r[k][0]; o[k][1] += r[k][1]; } } return o; };
   function ghostRead(r) {
@@ -170,6 +170,25 @@ window.lab = (() => {
     if (base > 0.4) return "HARD TO CALL: YOU SAW DOUBLES EVEN WITH ONE BEEP. TRY AGAIN WHEN RESTED.";
     return f - base > 0.25 ? "SOUND CHANGED WHAT YOUR BRAIN SAW" : f - base > 0.1 ? "A LITTLE. SOUND NUDGED YOUR EYES" : "YOUR EYES HELD FIRM AGAINST THE SOUND";
   }
+  function luck(r) {                                             // Fisher's exact test, one sided: this many doubles or more with the second beep, if the beep did nothing
+    const n = r.q.reduce((a, c) => a + c[0], 0), k = r.q.reduce((a, c) => a + c[1], 0), m = r.one[0], K = k + r.one[1], N = n + m, lf = [0]; for (let i = 1; i <= N; i++) lf[i] = lf[i - 1] + Math.log(i);
+    const C = (a, b) => (b < 0 || b > a ? -Infinity : lf[a] - lf[b] - lf[a - b]); let p = 0; for (let i = k; i <= Math.min(n, K); i++) p += Math.exp(C(n, i) + C(m, K - i) - C(N, K)); return Math.min(1, p);
+  }
+  const PLAN = 4, pct = (p) => (p < 0.001 ? "UNDER 1 IN 1,000" : p < 0.01 ? "ABOUT 1 IN " + Math.round(1 / p) : Math.round(100 * p) + "%");
+
+  /* ---- the group study: only for adults who say yes, only runs made after that, only the counts. Hidden while the board has no relay ---- */
+  const SKEY = "ce5.labstudy.v1"; let live = () => BOARD_HOME;
+  const study = () => { try { const o = JSON.parse(localStorage.getItem(SKEY) || "null"); return o && /^[0-9a-f]{32}$/.test(o.k) && /^[0-9a-f]{16}$/.test(o.p) ? o : null; } catch (e) { return null; } };
+  const hex = (b) => [...new Uint8Array(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
+  const queue = (o) => { const P = readPending(); P.push(Object.assign({ id: "lab-" + hex(crypto.getRandomValues(new Uint8Array(8))) }, o)); writePending(P.slice(-50)); flushPending(); };
+  async function join() {                                        // the public code is a fingerprint of a secret kept here, so only this phone can ask for its rows to go
+    const k = hex(crypto.getRandomValues(new Uint8Array(16))), p = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k))).slice(0, 16);
+    try { localStorage.setItem(SKEY, JSON.stringify({ k, p, t: Date.now() })); } catch (e) { st.err = "THIS BROWSER COULD NOT REMEMBER YOUR YES, SO NOTHING WILL BE SENT."; return render(); }
+    go("ghostready", { say: "YOU ARE IN. RUNS FROM NOW ON JOIN THE STUDY." });
+  }
+  function leave() { const s = study(); if (!s) return; writePending(readPending().filter((x) => x.lab !== 1)); if (live()) queue({ lab: 2, k: s.k }); try { localStorage.removeItem(SKEY); } catch (e) {} go("home", { say: "YOU HAVE LEFT THE STUDY. NOTHING MORE IS SENT, AND YOUR ROWS COME OFF THE RESULTS." }); }
+  const studyBox = () => (!live() ? "" : study() ? '<p class="labNote">YOU ARE IN THE GROUP STUDY. THIS RUN\'S COUNTS JOIN IT.</p>' + btn("leave", "LEAVE THE STUDY") : "<h3>HELP FIND OUT</h3><p>Nobody has checked whether this works the same on phones. You can add your runs, without your name.</p>" + btn("consent", "TELL ME MORE"));
+
   const bars = (o) => '<div class="labBars">' + GAPS.map((g, i) => '<div><i style="height:' + Math.round(100 * (o.q[i][0] ? o.q[i][1] / o.q[i][0] : 0)) + '%"></i><span>' + g + "</span></div>").join("") + '</div><p class="labNote">HOW OFTEN ONE DOT LOOKED LIKE TWO, BY THE GAP BETWEEN THE BEEPS (THOUSANDTHS OF A SECOND)</p>';
 
   /* ---- the map: five regions of pattern, one for everything else. Out from the middle = time felt longer ---- */
@@ -211,13 +230,18 @@ window.lab = (() => {
       (st.exp === "beat" && muted ? '<p class="labNote" role="status">THE SOUND IS OFF. TAP THE SPEAKER KEY ON THE CHART FIRST.</p>' : "") +
       (st.exp === "glow" ? "<h3>THE COLOUR</h3>" + chips("h", HUES.map(([h, t]) => [h, t]), (k) => st.h === k) + '<p class="labNote">AT NIGHT, AMBER AND GOLD DISTURB SLEEP LEAST. BLUE TELLS THE BODY IT IS DAY.</p>' : "") +
       "<h3>HOW CALM ARE YOU NOW?</h3>" + chips("c0", five, (k) => st.c0 === k) + (st.exp === "beat" && muted ? "" : btn("begin", "BEGIN", "main")) + btn("home", "BACK"),
-    ghostready: () => "<p>Keep your eyes on the cross. A small dot blinks below it, with a beep or two. Say how many <b>dots</b> you saw. Ignore the beeps, if you can.</p><p>It takes about two minutes. A dark, quiet room helps. Use the phone's own speaker: wireless earbuds arrive late.</p>" +
-      (muted ? '<p class="labNote" role="status">THE SOUND IS OFF. TAP THE SPEAKER KEY ON THE CHART FIRST.</p>' : btn("ghostbegin", "BEGIN", "main")) + btn("home", "BACK") + '<p class="labNote">ONE SMALL DIM DOT, ONCE OR TWICE EVERY FEW SECONDS. NOT A STROBE.</p>',
+    consent: () => "<p><b>What this is.</b> A small hobby study by the person who made this app. It is not a medical study, and no ethics board has reviewed it. The question: does Ghost Flash work on phones the way it does in labs?</p><p><b>What you do.</b> Run Ghost Flash as often as you like. A small dim dot blinks once or twice every few seconds, with beeps.</p>" +
+      "<p><b>What is sent.</b> Only the counts from each run you make after saying yes: how many dots you saw at each beep gap. With them goes a random code, not your name, call-sign, notes, map or place. The relay sees your internet address while passing it on, as any website does. The counts are public.</p><p><b>The risks.</b> Little for most people. Flashing can cause seizures in a few, some of whom have never had one. This stays under the public limit of three flashes a second, but stop if you feel strange.</p>" +
+      "<p><b>You are free to stop.</b> Leaving takes one tap. It also takes your rows off the results, though old public copies can linger. You gain nothing by joining and lose nothing by saying no.</p><h3>TICK ALL THREE</h3>" +
+      [["a", "I am 18 or older."], ["b", "I have never had a seizure, and screens or flashing lights have never made me ill."], ["c", "I understand what is sent, and I want to take part."]].map(([k, t]) => '<label class="labTick"><input type="checkbox" data-k="' + k + '"> <span>' + t + "</span></label>").join("") +
+      '<p class="labNote" id="labMsg" role="status">' + (st.err || "") + "</p>" + btn("join", "YES, COUNT ME IN", "main") + btn("home", "NO THANKS"),
+    ghostready: () => (st.say ? '<p class="labNote" role="status">' + st.say + "</p>" : "") + '<p class="labNote">' + (ghosts().length < PLAN ? "YOUR OWN STUDY: RUN " + (ghosts().length + 1) + " OF " + PLAN + ". SPREAD THEM OVER A FEW DAYS." : "YOUR OWN STUDY IS DONE: " + ghosts().length + " RUNS. MORE MAKE IT SHARPER.") + "</p><p>Keep your eyes on the cross. A small dot blinks below it, with a beep or two. Say how many <b>dots</b> you saw. Ignore the beeps, if you can.</p><p>It takes about two minutes. A dark, quiet room helps. Use the phone's own speaker: wireless earbuds arrive late.</p>" +
+      (muted ? '<p class="labNote" role="status">THE SOUND IS OFF. TAP THE SPEAKER KEY ON THE CHART FIRST.</p>' : btn("ghostbegin", "BEGIN", "main")) + btn("home", "BACK") + '<p class="labNote">ONE SMALL DIM DOT, ONCE OR TWICE EVERY FEW SECONDS. NOT A STROBE. IF SCREENS HAVE EVER GIVEN YOU A SEIZURE, SKIP THIS ONE.</p>',
     ghost: () => '<div id="labFace" class="ghost"><div id="labCross">+</div><div id="labDot"></div><p id="labCount">0 / ' + gh.D.length + '</p><div id="labAsk" class="wait">' + '<button type="button" class="labBtn" data-act="saw1" disabled>ONE DOT</button><button type="button" class="labBtn" data-act="saw2" disabled>TWO DOTS</button></div>' + btn("ghoststop", "STOP") + "</div>",
     ghosted: () => {
       const r = st.g, G = ghosts(), P = pool(G.length ? G : [r]), k = r.q.reduce((a, c) => a + c[1], 0), n = r.q.reduce((a, c) => a + c[0], 0);
-      return '<div class="labBig">' + ghostRead(r) + "</div><p>One dot with two beeps looked like <b>two dots " + k + " time" + (k === 1 ? "" : "s") + " out of " + n + "</b>. With one beep: " + r.one[1] + " of " + r.one[0] + ". When there really were two, you caught " + r.two[1] + " of " + r.two[0] + ".</p>" + bars(P) + (G.length > 1 ? '<p class="labNote">ALL ' + G.length + " OF YOUR RUNS TOGETHER</p>" : '<p class="labNote">THREE OR FOUR RUNS MAKE THE CURVE MUCH CLEARER</p>') +
-        "<p>Why it happens: your brain joins sights and sounds that land close together, and trusts your ears on timing. One lab found that people with a slower resting brain rhythm, near ten beats a second, are fooled across wider gaps (" + link("https://doi.org/10.1016/j.cub.2014.11.034", "Cecere 2015") + "). A later study found no such link (" + link("https://doi.org/10.1038/s41562-022-01294-x", "Buergers and Noppeney 2022") + "). It is an open question.</p>" + btn("ghostready", "RUN IT AGAIN", "main") + btn("home", "DONE");
+      return '<div class="labBig">' + ghostRead(r) + "</div><p>One dot with two beeps looked like <b>two dots " + k + " time" + (k === 1 ? "" : "s") + " out of " + n + "</b>. With one beep: " + r.one[1] + " of " + r.one[0] + ". When there really were two, you caught " + r.two[1] + " of " + r.two[0] + ".</p><p>The chance of a gap this big if the beep did nothing: <b>" + pct(luck(P)) + "</b>" + (G.length > 1 ? ", all your runs together" : "") + ".</p>" + bars(P) + (G.length > 1 ? '<p class="labNote">ALL ' + G.length + " OF YOUR RUNS TOGETHER</p>" : '<p class="labNote">THREE OR FOUR RUNS MAKE THE CURVE MUCH CLEARER</p>') +
+        "<p>Why it happens: your brain joins sights and sounds that land close together, and trusts your ears on timing. One lab found that people with a slower resting brain rhythm, near ten beats a second, are fooled across wider gaps (" + link("https://doi.org/10.1016/j.cub.2014.11.034", "Cecere 2015") + "). A later study found no such link (" + link("https://doi.org/10.1038/s41562-022-01294-x", "Buergers and Noppeney 2022") + "). It is an open question.</p>" + studyBox() + "<br>" + btn("ghostready", "RUN IT AGAIN", "main") + btn("ai", "COPY MY RESULTS") + btn("home", "DONE") + '<p class="labNote" id="labAi"></p>';
     },
     run: () => '<div id="labFace"><p>' + (run.exp === "glow" ? "IN AS IT GROWS · OUT AS IT FADES" : "CLOSE YOUR EYES · A CHIME ENDS IT") + "</p>" + btn("stop", "STOP") + "</div>",
     after: () => '<h3>HOW LONG DID THAT FEEL?</h3><label class="labRange"><span id="labFelt">' + (st.f ? mmss(st.f) : "SLIDE TO YOUR BEST GUESS, NO CLOCK") + '</span><input type="range" id="labF" min="15" max="600" step="5" value="' + (st.f || 300) + '" aria-label="How long it felt"></label>' +
@@ -268,6 +292,7 @@ window.lab = (() => {
     },
     match: () => { patFor = st.r.t; go("mirror"); },
     place: () => { const L = rows(), r = L.find((x) => x.t === patFor); if (r) { r.p = { k: pat.k, d: pat.d, w: pat.w, h: pat.h }; save(L); } mapSel = patFor; patFor = 0; go("map", {}); if (r) $("labOne").innerHTML = one(r); },
+    consent: () => go("consent", {}), leave, join: () => { if (body.querySelectorAll(".labTick input:checked").length < 3) { $("labMsg").textContent = "ALL THREE NEED A TICK. IF ONE IS NOT TRUE, PLEASE SAY NO THANKS."; return; } join(); },
     ghostready: () => { ghostHalt(); go("ghostready", {}); }, ghostbegin: ghostBegin, ghoststop: () => { ghostHalt(); go("home", { say: "STOPPED. NOTHING SAVED." }); }, saw1: () => ghostSay(1), saw2: () => ghostSay(2),
     ai: () => { const t = forAI(), say = (m) => { const e = $("labAi"); if (e) e.textContent = m; }; try { navigator.clipboard.writeText(t).then(() => say("COPIED. PASTE IT INTO ANY AI YOU TRUST."), () => say("THIS BROWSER WOULD NOT COPY IT.")); } catch (e) { say("THIS BROWSER WOULD NOT COPY IT."); } },
     wipe: () => { if (!st.arm) { st.arm = 1; return render(); } try { localStorage.removeItem(KEY); localStorage.removeItem(GKEY); } catch (e) {} go("home", { say: "YOUR MAP IS ERASED FROM THIS DEVICE." }); }
@@ -286,6 +311,7 @@ window.lab = (() => {
   document.addEventListener("visibilitychange", () => { if (document.hidden && (run || gh)) { halt(); ghostHalt(); step = "home"; st = { say: "STOPPED: THE SCREEN WENT AWAY. NOTHING SAVED." }; render(); } });
   window.addEventListener("resize", () => { if (step === "map" && !pick.classList.contains("hide")) drawMap(); });
   try { if (!localStorage.getItem("ce5.labkey.v1")) $("bLab").classList.add("new"); } catch (e) {}
+  { const q = new URLSearchParams(location.search).get("lab"); if (q) { open(); if (q === "ghost" && !pick.classList.contains("hide")) go("ghostready", {}); } }   // ?noopen&lab=ghost opens straight on the study
   /* a session from a backup file: only known fields, only sane values */
   function clean(r) {
     const num = (v, a, b) => (typeof v === "number" && isFinite(v) && v >= a && v <= b ? v : 0), t = num(r && r.t, 1e12, Date.now() + 864e5); if (!t || !Object.hasOwn(EXP, r.e || "")) return null;
@@ -301,5 +327,5 @@ window.lab = (() => {
     if (n) try { localStorage.setItem(GKEY, JSON.stringify(G.sort((a, b) => a.t - b.t).slice(-60))); } catch (e) {} return n;
   }
   function merge(list) { const L = rows(), have = new Set(L.map((r) => r.t)), add = []; for (const r of (Array.isArray(list) ? list : []).slice(-200)) { const c = clean(r); if (c && !have.has(c.t)) { have.add(c.t); add.push(c); } } if (add.length) save(L.concat(add).sort((a, b) => a.t - b.t)); return add.length; }
-  return { open, close, back, rows, merge, ghosts, mergeGhosts, get viewing() { return (step === "run" || step === "ghost") && !pick.classList.contains("hide"); }, test: { swell, tint, wave, paint, beatTimes, tail, reading, forAI, deck, ghostRead, get gh() { return gh; }, LUM, HUES, KINDS } };
+  return { open, close, back, rows, merge, ghosts, mergeGhosts, get viewing() { return (step === "run" || step === "ghost") && !pick.classList.contains("hide"); }, test: { swell, tint, wave, paint, beatTimes, tail, reading, forAI, deck, ghostRead, luck, study, setLive: (f) => { live = f; }, get gh() { return gh; }, LUM, HUES, KINDS } };
 })();

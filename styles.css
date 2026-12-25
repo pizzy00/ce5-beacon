@@ -1272,3 +1272,4 @@ body.intro #bLab, body.run #bLab, body.active #bLab, #labHint.hide, #labPick.hid
 #labAsk { display: flex; gap: 12px; } #labAsk .labBtn { min-width: 130px; min-height: 56px; margin: 0; } #labAsk.wait { opacity: 0.35; }
 #labFace > .labBtn { margin: 14px 0 0; }
 .labBars { display: flex; align-items: flex-end; gap: 8px; height: 110px; margin: 14px 0 30px; border-bottom: 1px solid #7d6636; } .labBars div { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; } .labBars i { display: block; width: 100%; min-height: 2px; background: #ffd98a; border-radius: 3px 3px 0 0; } .labBars span { position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: 10px; color: #a49f94; }
+.labTick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; } .labTick input { width: 20px; height: 20px; flex: none; accent-color: #ffd98a; }

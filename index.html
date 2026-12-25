@@ -41,7 +41,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css?v=1" />
 <script src="vendor/leaflet/leaflet.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=57" />
+<link rel="stylesheet" href="styles.css?v=58" />
 </head>
 <body class="intro introHud">
 
@@ -8492,6 +8492,7 @@ function flushPending() {
     (x.id === trip.id ? Object.assign({}, x, { sent: Date.now() }) : x)));
   // Limit outbound fields to the public subset. Notes, GPS and reports stay in the journal.
   const payload = trip.v ? {id: trip.id, v: 1, day: trip.day, l: uiLangSeen}
+    : trip.lab === 1 ? {id: trip.id, lab: 1, p: trip.p, q: trip.q, one: trip.one, two: trip.two} : trip.lab === 2 ? {id: trip.id, lab: 2, k: trip.k}
     : trip.txt ? {id: trip.id, n: trip.n, txt: trip.txt} : {id: trip.id, n: trip.n, d: trip.d};
   fetch(BOARD_RELAY, {
     method: "POST", headers: {"Content-Type":"application/json"}, credentials: "omit",
@@ -9024,7 +9025,7 @@ $("bdWipe").onclick = () => {                                    // two taps, fo
   if (!wipeArmed) { wipeArmed = setTimeout(() => { wipeArmed = 0; $("bdWipe").textContent = "CLEAR MY LOG ON THIS DEVICE"; }, 4000); $("bdWipe").textContent = "SURE? TAP AGAIN TO CLEAR IT"; return; }
   clearTimeout(wipeArmed); wipeArmed = 0; $("bdWipe").textContent = "CLEAR MY LOG ON THIS DEVICE";
   try { localStorage.removeItem(LOG_KEY); } catch (e) {}
-  writePending(readPending().filter(x => x.v || x.txt));
+  writePending(readPending().filter(x => x.v || x.txt || x.lab));
   idbClear().catch(() => {});                                    // the sighting photos go with the log
   log("YOUR LOG ON THIS DEVICE IS CLEARED \u00b7 THE PUBLIC BOARD KEEPS WHAT WAS FILED", "cy");
   openBoard();
@@ -11600,6 +11601,6 @@ $("setCard").addEventListener("input", (e) => {                 // a slider on t
 })();
 </script>
 <script src="astral.js?v=2"></script>
-<script src="lab.js?v=1"></script>
+<script src="lab.js?v=2"></script>
 </body>
 </html>
