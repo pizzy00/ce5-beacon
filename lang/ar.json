@@ -474,7 +474,7 @@
  "YOUR LOG — THIS DEVICE": "سجلّك — هذا الجهاز",
  "CLEAR MY LOG ON THIS DEVICE": "امسح سجلّي على هذا الجهاز",
  "THE BOARD — EVERYONE": "اللوحة — الجميع",
- "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB, NO SERVER:": "السنوات الضوئية تحسب المسافة إلى النظام الذي دعوته · LUNA والعمق والمثلث تُحسب رحلات أرضية · اللوحة تعيش على GitHub، بلا خادم:",
+ "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB:": "السنوات الضوئية تحسب المسافة إلى النظام الذي دعوته · LUNA والعمق والمثلث تُحسب رحلات أرضية · اللوحة تعيش على GitHub:",
  "COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO": "هل يمكننا رؤيتهم أصلًا؟ — ما تستطيعه تلسكوباتنا وما لا تستطيعه",
  "THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT": "الأشكال التي يبلّغ عنها الناس — دليل ميداني، ومن ينكره",
  "Close Encounter of the Fifth Kind": "لقاء قريب من النوع الخامس",
@@ -1077,5 +1077,7 @@
  "GENE RODDENBERRY AND THREE ASTRONOMERS (1991): CHOSEN AS THE REAL HOME STAR OF VULCAN IN STAR TREK · ASKED FOR BY A TRAVELLER ON THIS BOARD": "جين رودنبيري وثلاثة فلكيين (1991): اختير ليكون النجم الأم الحقيقي لكوكب فولكان في STAR TREK · بطلب من مسافر على هذه اللوحة",
  "CONTACTEE LORE (ELIZABETH KLARER, 1956): CLAIMED VISITORS FROM ‘METON’ IN ALPHA CENTAURI · A CLAIM, NEVER VERIFIED": "روايات المتّصلين (إليزابيث كلارر، 1956): ادّعت مجيء زوار من «ميتون» في ألفا قنطورس · ادعاء لم يُتحقق منه قط",
  "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted stone blocks weighing over a hundred tonnes still fuel debates over ancient stonework.": "تيواناكو، بوليفيا. مدينة شاهقة على ارتفاع 3,850 مترًا فوق سطح البحر قرب بحيرة تيتيكاكا، ازدهرت قبل نحو 1,500 سنة. داخل معبد كالاساسايا تشرق الشمس في الاعتدالين عبر البوابة الشرقية مباشرة، وفي الانقلابين فوق أعمدة الزوايا. وعلى مسافة قصيرة سيرًا تقع بوما بونكو، حيث ما زالت الكتل الحجرية المتراصة بإحكام، التي يزيد وزنها على مئة طن، تثير الجدل حول صناعة الحجر القديمة.",
- "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "الأضواء الشمالية والجنوبية: حلقة خضراء حول كل قطب مغناطيسي، على الجانب الليلي فقط"
+ "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "الأضواء الشمالية والجنوبية: حلقة خضراء حول كل قطب مغناطيسي، على الجانب الليلي فقط",
+ "POSTS GO THROUGH A SMALL CLOUDFLARE RELAY, WHICH HOLDS THEM UNTIL THE BOARD PICKS THEM UP · IT SEES YOUR INTERNET ADDRESS, LIKE ANY WEBSITE, BUT DOES NOT SAVE IT": "تمر المشاركات عبر مرحّل صغير من Cloudflare يحتفظ بها حتى تلتقطها اللوحة · يرى عنوانك على الإنترنت مثل أي موقع، لكنه لا يحفظه",
+ "NEW TRIPS SHOW UP HERE WITHIN ABOUT AN HOUR": "تظهر الرحلات الجديدة هنا خلال ساعة تقريبًا"
 }

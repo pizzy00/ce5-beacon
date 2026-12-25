@@ -1,6 +1,7 @@
-// Optional server-side board writer. Never load this module in the page.
+// The board's letterbox. The page drops a post in; the board's own GitHub Action collects the posts and empties the box.
+// No GitHub credential lives here or in the page. Never load this module in the page.
 const origin = "https://pizzy00.github.io";
-const endpoint = "https://api.github.com/repos/pizzy00/ce5-board/issues";
+const BOX_MAX = 5000, PAGE = 100;      // posts held at most, and handed over at once
 const destinations = new Set([
   "ZETA RETICULI", "PLEIADES · TAYGETA", "SIRIUS", "ARCTURUS", "VEGA · LYRA",
   "ORION · RIGEL", "ANDROMEDA", "PROCYON", "THUBAN · DRACO", "40 ERIDANI A",
@@ -25,32 +26,60 @@ export function issue(data) {
     return format("IDEA", {id, n, txt});
   return null;
 }
+const same = async (a, b) => {          // compare digests, so the time taken says nothing about the key
+  const h = async x => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  return x.reduce((d, v, i) => d | (v ^ y[i]), 0) === 0;
+};
+export class BoardBox {                 // one small table: posts in the order they arrived
+  constructor(state) {
+    this.sql = state.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS box (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, t INTEGER, title TEXT, body TEXT)");
+  }
+  async fetch(request) {
+    const path = new URL(request.url).pathname, q = (s, ...a) => this.sql.exec(s, ...a).toArray();
+    if (path === "/add") {
+      const {id, title, body} = await request.json();
+      if (q("SELECT COUNT(*) AS n FROM box")[0].n >= BOX_MAX) return new Response(null, {status: 503});
+      q("INSERT OR IGNORE INTO box (id, t, title, body) VALUES (?, ?, ?, ?)", id, Date.now(), title, body);
+      return new Response(null, {status: 201});
+    }
+    if (path === "/pull") return Response.json({posts: q("SELECT seq, t, title, body FROM box ORDER BY seq LIMIT ?", PAGE)});
+    const {upto} = await request.json().catch(() => ({}));
+    if (!Number.isSafeInteger(upto) || upto < 1) return new Response(null, {status: 422});
+    q("DELETE FROM box WHERE seq <= ?", upto);
+    return Response.json({left: q("SELECT COUNT(*) AS n FROM box")[0].n});
+  }
+}
+const box = (env, path, data) => env.BOARD_BOX.get(env.BOARD_BOX.idFromName("board"))
+  .fetch("https://box" + path, data ? {method: "POST", body: JSON.stringify(data)} : undefined);
 export default {
   async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (path === "/pull" || path === "/ack") {          // the board's Action only
+      const key = request.headers.get("Authorization") || "";
+      if (!env.PULL_KEY || !(await same(key, "Bearer " + env.PULL_KEY))) return new Response(null, {status: 403});
+      if (path === "/pull" && request.method === "GET") return box(env, "/pull");
+      if (path === "/ack" && request.method === "POST") return box(env, "/ack", await request.json().catch(() => ({})) || {});
+      return new Response(null, {status: 405});
+    }
     const headers = {
       "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store"
     };
     const reply = status => new Response(null, {status, headers});
-    if (request.headers.get("Origin") !== origin || new URL(request.url).pathname !== "/board") return reply(403);
+    if (request.headers.get("Origin") !== origin || path !== "/board") return reply(403);
     if (request.method === "OPTIONS") return reply(204);
     if (request.method !== "POST") return reply(405);
     if (!request.headers.get("Content-Type")?.startsWith("application/json")) return reply(415);
     const ip = request.headers.get("CF-Connecting-IP");
-    if (!env.BOARD_SECRET || !env.BOARD_LIMIT || !ip) return reply(503);
+    if (!env.BOARD_BOX || !env.BOARD_LIMIT || !ip) return reply(503);
     if (!(await env.BOARD_LIMIT.limit({key: ip})).success) return reply(429);
     const length = Number(request.headers.get("Content-Length"));
     if (!length || length > 2048) return reply(413);
-    const payload = issue(await request.json().catch(() => null));
-    if (!payload) return reply(422);
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST", redirect: "error",
-        headers: {Authorization: "Bearer " + env.BOARD_SECRET, "Content-Type": "application/json",
-          "User-Agent": "CE5-Beacon-Board", Accept: "application/vnd.github+json"},
-        body: JSON.stringify(payload)
-      });
-      return reply(response.status === 201 ? 201 : 502);
-    } catch { return reply(502); }
+    const data = await request.json().catch(() => null), post = issue(data);
+    if (!post) return reply(422);
+    try { return reply((await box(env, "/add", {id: data.id, ...post})).status === 201 ? 201 : 503); }
+    catch { return reply(502); }
   }
 };

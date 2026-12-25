@@ -474,7 +474,7 @@
  "YOUR LOG — THIS DEVICE": "आपका लॉग — यह डिवाइस",
  "CLEAR MY LOG ON THIS DEVICE": "इस डिवाइस पर मेरा लॉग मिटाएँ",
  "THE BOARD — EVERYONE": "बोर्ड — सब लोग",
- "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB, NO SERVER:": "प्रकाश-वर्ष उस तारा-मंडल की दूरी गिनते हैं जिसे आपने बुलाया · LUNA, गहराई और त्रिकोण पृथ्वी की यात्राएँ गिने जाते हैं · बोर्ड GitHub पर रहता है, कोई सर्वर नहीं:",
+ "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB:": "प्रकाश-वर्ष उस तारा-मंडल की दूरी गिनते हैं जिसे आपने बुलाया · LUNA, गहराई और त्रिकोण पृथ्वी की यात्राएँ गिने जाते हैं · बोर्ड GitHub पर रहता है:",
  "COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO": "क्या हम उन्हें देख भी सकते हैं? — हमारी दूरबीनें क्या कर सकती हैं और क्या नहीं",
  "THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT": "लोग जो आकार बताते हैं — एक फ़ील्ड गाइड, और कौन इससे इनकार करता है",
  "Close Encounter of the Fifth Kind": "पाँचवीं तरह की निकट मुठभेड़",
@@ -1077,5 +1077,7 @@
  "GENE RODDENBERRY AND THREE ASTRONOMERS (1991): CHOSEN AS THE REAL HOME STAR OF VULCAN IN STAR TREK · ASKED FOR BY A TRAVELLER ON THIS BOARD": "जीन रॉडेनबेरी और तीन खगोलशास्त्री (1991): स्टार ट्रेक के वल्कन के असली गृह तारे के रूप में चुना गया · इस बोर्ड के एक यात्री के अनुरोध पर",
  "CONTACTEE LORE (ELIZABETH KLARER, 1956): CLAIMED VISITORS FROM ‘METON’ IN ALPHA CENTAURI · A CLAIM, NEVER VERIFIED": "संपर्ककर्ता कथा (एलिज़ाबेथ क्लेरर, 1956): अल्फ़ा सेंटॉरी के ‘METON’ से आए आगंतुकों का दावा · एक दावा, जिसकी कभी पुष्टि नहीं हुई",
  "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted stone blocks weighing over a hundred tonnes still fuel debates over ancient stonework.": "तिवानाकू, बोलीविया। टिटिकाका झील के पास समुद्र तल से 3,850 मीटर ऊपर बसा एक शहर, जो लगभग 1,500 साल पहले फला-फूला। कालासासाया मंदिर के भीतर, विषुव के दिनों में सूरज सीधे पूर्वी द्वार के बीच से उगता है और संक्रांतियों पर कोने के खंभों के ऊपर से। थोड़ी ही दूर पूमा पूंकू है, जहाँ सौ टन से ज़्यादा भारी, सटीक जोड़े गए पत्थर के खंड प्राचीन पत्थर-कारीगरी पर आज भी बहस छेड़े रखते हैं।",
- "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "उत्तरी और दक्षिणी ध्रुवीय ज्योति: हर चुंबकीय ध्रुव के चारों ओर एक हरा घेरा, सिर्फ़ रात वाली तरफ़"
+ "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "उत्तरी और दक्षिणी ध्रुवीय ज्योति: हर चुंबकीय ध्रुव के चारों ओर एक हरा घेरा, सिर्फ़ रात वाली तरफ़",
+ "POSTS GO THROUGH A SMALL CLOUDFLARE RELAY, WHICH HOLDS THEM UNTIL THE BOARD PICKS THEM UP · IT SEES YOUR INTERNET ADDRESS, LIKE ANY WEBSITE, BUT DOES NOT SAVE IT": "पोस्ट एक छोटे CLOUDFLARE रिले से होकर जाती हैं, जो उन्हें तब तक रखता है जब तक बोर्ड उन्हें उठा न ले · किसी भी वेबसाइट की तरह वह आपका इंटरनेट पता देखता है, पर उसे सहेजता नहीं",
+ "NEW TRIPS SHOW UP HERE WITHIN ABOUT AN HOUR": "नई यात्राएँ लगभग एक घंटे में यहाँ दिखती हैं"
 }

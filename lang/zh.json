@@ -474,7 +474,7 @@
  "YOUR LOG — THIS DEVICE": "你的日志 — 此设备",
  "CLEAR MY LOG ON THIS DEVICE": "清除此设备上我的日志",
  "THE BOARD — EVERYONE": "榜单 — 所有人",
- "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB, NO SERVER:": "光年计的是到你所邀请星系的距离 · LUNA、深海和三角区算作地球行程 · 榜单托管在 GITHUB 上，没有服务器:",
+ "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB:": "光年计的是到你所邀请星系的距离 · LUNA、深海和三角区算作地球行程 · 榜单托管在 GITHUB 上:",
  "COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO": "我们真能看见它们吗? — 我们的望远镜能做什么、不能做什么",
  "THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT": "人们报告的形状 — 一份野外指南，以及谁在否认",
  "Close Encounter of the Fifth Kind": "第五类接触",
@@ -1077,5 +1077,7 @@
  "GENE RODDENBERRY AND THREE ASTRONOMERS (1991): CHOSEN AS THE REAL HOME STAR OF VULCAN IN STAR TREK · ASKED FOR BY A TRAVELLER ON THIS BOARD": "吉恩·罗登贝瑞与三位天文学家（1991年）：选定它为《星际迷航》中瓦肯星的真实母恒星 · 应本留言板上一位旅行者的请求加入",
  "CONTACTEE LORE (ELIZABETH KLARER, 1956): CLAIMED VISITORS FROM ‘METON’ IN ALPHA CENTAURI · A CLAIM, NEVER VERIFIED": "接触者传说（伊丽莎白·克拉雷尔，1956年）：声称有来自半人马座阿尔法星系“METON”的访客 · 仅为一种说法，从未证实",
  "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted stone blocks weighing over a hundred tonnes still fuel debates over ancient stonework.": "蒂瓦纳科，玻利维亚。一座海拔3,850米的高原古城，靠近的的喀喀湖，约1,500年前盛极一时。在卡拉萨萨亚神庙里，春分和秋分的太阳正对着东门升起，冬至和夏至的太阳则从角柱上方升起。不远处就是普玛彭古，那里严丝合缝的石块重达一百多吨，至今仍让人们对古代石工技艺争论不休。",
- "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "北极光与南极光：环绕两个磁极的绿色光环，只出现在夜晚一侧"
+ "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "北极光与南极光：环绕两个磁极的绿色光环，只出现在夜晚一侧",
+ "POSTS GO THROUGH A SMALL CLOUDFLARE RELAY, WHICH HOLDS THEM UNTIL THE BOARD PICKS THEM UP · IT SEES YOUR INTERNET ADDRESS, LIKE ANY WEBSITE, BUT DOES NOT SAVE IT": "提交的内容会经过一个小型 CLOUDFLARE 中继，由它保管，直到公共榜单取走 · 它和任何网站一样能看到你的网络地址，但不会保存",
+ "NEW TRIPS SHOW UP HERE WITHIN ABOUT AN HOUR": "新的旅程大约一小时内会出现在这里"
 }

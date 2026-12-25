@@ -6,3 +6,11 @@ compatibility_date = "2025-10-01"
 name = "BOARD_LIMIT"
 namespace_id = "9701"
 simple = { limit = 10, period = 60 }
+
+[[durable_objects.bindings]]
+name = "BOARD_BOX"
+class_name = "BoardBox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BoardBox"]

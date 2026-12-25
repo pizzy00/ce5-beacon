@@ -36,11 +36,11 @@ Expand **Research stars** for a separate list of 18 objects from the local CE5 r
 
 ## Public board
 
-With an empty `BOARD_RELAY`, the app reads the existing board, keeps new trips on the device and lets you save an idea draft locally. Previously queued submissions remain in browser storage. Enabling sync on the production site resumes the queue and daily visit counts. Never put a GitHub credential in the page or repository.
+With an empty `BOARD_RELAY`, the app reads the existing board, keeps new trips on the device and lets you save an idea draft locally. Previously queued submissions remain in browser storage. On the live site sync is on, with the queue and daily visit counts. Never put a GitHub credential in the page or repository.
 
-An optional Cloudflare Worker lives in `relay/`. To enable it, use a fresh owner credential restricted to Issues write access on `pizzy00/ce5-board`. Revoke any previous browser credential. In the relay directory, choose an unused [rate limit namespace](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), deploy with Wrangler and set the Worker secret with `wrangler secret put BOARD_SECRET`. Set `BOARD_RELAY` in the page to the deployed HTTPS URL ending in `/board`. Keep local secret files outside this public Pages tree.
+A small Cloudflare Worker in `relay/` is the letterbox. The page posts to `/board`, and the Worker checks each post and holds it in a Durable Object. The board repo's Action collects from `/pull` four times an hour and empties the box through `/ack` once its commit is pushed. No GitHub credential exists in the page or the Worker. The only secret is `PULL_KEY`, a random string set twice: `wrangler secret put PULL_KEY` for the Worker and `gh secret set PULL_KEY` for the board repo. To host your own, choose an unused [rate limit namespace](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), deploy with Wrangler and set `BOARD_RELAY` in the page to your URL ending in `/board`. Keep local secret files outside this public Pages tree.
 
-The relay accepts public input. It restricts the issue format and destination and rate limits requests by IP. Its origin filter is a browser check. It does not authenticate visitors. Review traffic and abuse controls before enabling public writes.
+The relay accepts public input. It restricts the issue format and destination and rate limits requests by IP. Its origin filter is a browser check. It does not authenticate visitors. The box holds 5,000 posts at most. When it is full it refuses new ones, and phones keep theirs until later.
 
 ## Tests
 

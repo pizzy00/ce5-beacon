@@ -474,7 +474,7 @@
  "YOUR LOG — THIS DEVICE": "ВАШ ЖУРНАЛ — ЭТО УСТРОЙСТВО",
  "CLEAR MY LOG ON THIS DEVICE": "ОЧИСТИТЬ МОЙ ЖУРНАЛ НА ЭТОМ УСТРОЙСТВЕ",
  "THE BOARD — EVERYONE": "ДОСКА — ВСЕ",
- "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB, NO SERVER:": "СВЕТОВЫЕ ГОДЫ СЧИТАЮТ РАССТОЯНИЕ ДО СИСТЕМЫ, КОТОРУЮ ВЫ ПРИГЛАСИЛИ · LUNA, ГЛУБИНА И ТРЕУГОЛЬНИК СЧИТАЮТСЯ ЗЕМНЫМИ РЕЙСАМИ · ДОСКА ЖИВЁТ НА GITHUB, БЕЗ СЕРВЕРА:",
+ "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB:": "СВЕТОВЫЕ ГОДЫ СЧИТАЮТ РАССТОЯНИЕ ДО СИСТЕМЫ, КОТОРУЮ ВЫ ПРИГЛАСИЛИ · LUNA, ГЛУБИНА И ТРЕУГОЛЬНИК СЧИТАЮТСЯ ЗЕМНЫМИ РЕЙСАМИ · ДОСКА ЖИВЁТ НА GITHUB:",
  "COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO": "СМОГЛИ БЫ МЫ ИХ ВООБЩЕ УВИДЕТЬ? — ЧТО НАШИ ТЕЛЕСКОПЫ МОГУТ И ЧЕГО НЕ МОГУТ",
  "THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT": "ФОРМЫ, О КОТОРЫХ СООБЩАЮТ ЛЮДИ — ПОЛЕВОЙ ОПРЕДЕЛИТЕЛЬ, И КТО ЭТО ОТРИЦАЕТ",
  "Close Encounter of the Fifth Kind": "Близкий контакт пятого рода",
@@ -1077,5 +1077,7 @@
  "GENE RODDENBERRY AND THREE ASTRONOMERS (1991): CHOSEN AS THE REAL HOME STAR OF VULCAN IN STAR TREK · ASKED FOR BY A TRAVELLER ON THIS BOARD": "ДЖИН РОДДЕНБЕРРИ И ТРИ АСТРОНОМА (1991): ВЫБРАНА НАСТОЯЩЕЙ РОДНОЙ ЗВЕЗДОЙ ВУЛКАНА ИЗ STAR TREK · ПО ПРОСЬБЕ ПУТНИКА С ЭТОЙ ДОСКИ",
  "CONTACTEE LORE (ELIZABETH KLARER, 1956): CLAIMED VISITORS FROM ‘METON’ IN ALPHA CENTAURI · A CLAIM, NEVER VERIFIED": "ПРЕДАНИЯ КОНТАКТЁРОВ (ЭЛИЗАБЕТ КЛАРЕР, 1956): УТВЕРЖДАЛА, ЧТО К НЕЙ ПРИЛЕТАЛИ ГОСТИ С «МЕТОНА» В АЛЬФЕ ЦЕНТАВРА · УТВЕРЖДЕНИЕ, НИКОГДА НЕ ПОДТВЕРЖДЁННОЕ",
  "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted stone blocks weighing over a hundred tonnes still fuel debates over ancient stonework.": "Тиуанако, Боливия. Высокогорный город на высоте 3 850 метров над уровнем моря близ озера Титикака, переживавший расцвет около 1 500 лет назад. В храме Каласасайя солнце в дни равноденствий встаёт прямо в проёме восточных ворот, а в дни солнцестояний над угловыми столбами. В нескольких минутах ходьбы находится Пума-Пунку, где подогнанные друг к другу каменные блоки весом более ста тонн до сих пор вызывают споры о древней обработке камня.",
- "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "СЕВЕРНОЕ И ЮЖНОЕ СИЯНИЯ: ЗЕЛЁНОЕ КОЛЬЦО ВОКРУГ КАЖДОГО МАГНИТНОГО ПОЛЮСА, ТОЛЬКО НА НОЧНОЙ СТОРОНЕ"
+ "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "СЕВЕРНОЕ И ЮЖНОЕ СИЯНИЯ: ЗЕЛЁНОЕ КОЛЬЦО ВОКРУГ КАЖДОГО МАГНИТНОГО ПОЛЮСА, ТОЛЬКО НА НОЧНОЙ СТОРОНЕ",
+ "POSTS GO THROUGH A SMALL CLOUDFLARE RELAY, WHICH HOLDS THEM UNTIL THE BOARD PICKS THEM UP · IT SEES YOUR INTERNET ADDRESS, LIKE ANY WEBSITE, BUT DOES NOT SAVE IT": "СООБЩЕНИЯ ИДУТ ЧЕРЕЗ НЕБОЛЬШОЙ РЕТРАНСЛЯТОР CLOUDFLARE, КОТОРЫЙ ХРАНИТ ИХ, ПОКА ДОСКА ИХ НЕ ЗАБЕРЁТ · ОН ВИДИТ ВАШ ИНТЕРНЕТ-АДРЕС, КАК ЛЮБОЙ САЙТ, НО НЕ СОХРАНЯЕТ ЕГО",
+ "NEW TRIPS SHOW UP HERE WITHIN ABOUT AN HOUR": "НОВЫЕ ПОЛЁТЫ ПОЯВЛЯЮТСЯ ЗДЕСЬ ПРИМЕРНО В ТЕЧЕНИЕ ЧАСА"
 }

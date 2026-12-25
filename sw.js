@@ -3,7 +3,7 @@
    and the two data files are all held locally. Live things (the travellers board, the satellite
    tiles of your own roof) are tried on the network first and simply fall away when there is none. */
 
-const VER = "ce5-v102";
+const VER = "ce5-v103";
 const SHELL = VER + "-shell";
 const LIVE = VER + "-live";
 
@@ -13,7 +13,7 @@ const PRECACHE = [
   "./index.html",
   "./stats.html",
   "./astral.js?v=2",
-  "./lab.js?v=2",
+  "./lab.js?v=3",
   "./styles.css?v=58",
   "./manifest.json",
   "./vendor/leaflet/leaflet.js?v=1",

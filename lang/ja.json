@@ -474,7 +474,7 @@
  "YOUR LOG — THIS DEVICE": "あなたのログ — この端末",
  "CLEAR MY LOG ON THIS DEVICE": "この端末のログを消去",
  "THE BOARD — EVERYONE": "ボード — 全員",
- "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB, NO SERVER:": "光年は招いた星系までの距離 · LUNA、ディープ、トライアングルは地球の旅として数える · ボードはGITHUB上にあり、サーバーはない:",
+ "LIGHT-YEARS COUNT THE DISTANCE TO THE SYSTEM YOU INVITED · LUNA, THE DEEP AND THE TRIANGLE COUNT AS EARTH TRIPS · THE BOARD LIVES ON GITHUB:": "光年は招いた星系までの距離 · LUNA、ディープ、トライアングルは地球の旅として数える · ボードはGITHUB上にあり:",
  "COULD WE EVEN SEE THEM? — WHAT OUR TELESCOPES CAN AND CANNOT DO": "そもそも見えるのか? — 望遠鏡にできること、できないこと",
  "THE SHAPES PEOPLE REPORT — A FIELD GUIDE, AND WHO DENIES IT": "報告される形 — フィールドガイド、そして否定する者",
  "Close Encounter of the Fifth Kind": "第五種接近遭遇",
@@ -1077,5 +1077,7 @@
  "GENE RODDENBERRY AND THREE ASTRONOMERS (1991): CHOSEN AS THE REAL HOME STAR OF VULCAN IN STAR TREK · ASKED FOR BY A TRAVELLER ON THIS BOARD": "ジーン・ロッデンベリーと3人の天文学者（1991年）：『スター・トレック』のバルカン星の実在の母星系の恒星として選定 · このボードの旅人のリクエストで追加",
  "CONTACTEE LORE (ELIZABETH KLARER, 1956): CLAIMED VISITORS FROM ‘METON’ IN ALPHA CENTAURI · A CLAIM, NEVER VERIFIED": "コンタクティーの伝承（エリザベス・クラーラー、1956年）：アルファ・ケンタウリの「METON」から来た訪問者を主張 · 主張であり、検証されたことはない",
  "Tiwanaku, Bolivia. A high-altitude city 3,850 metres above sea level near Lake Titicaca, flourishing around 1,500 years ago. Inside the Kalasasaya temple, the sun rises straight through the eastern gateway on the equinoxes and over the corner pillars on the solstices. A short walk away sits Puma Punku, where fitted stone blocks weighing over a hundred tonnes still fuel debates over ancient stonework.": "ボリビア、ティワナク。チチカカ湖に近い標高3,850メートルの高地の都市で、およそ1,500年前に栄えました。カラササヤ神殿では、春分と秋分には太陽が東の門の真ん中から昇り、夏至と冬至には隅の柱の上に昇ります。少し歩けばプマ・プンクがあり、隙間なく組まれた100トンを超える石材が、古代の石工技術をめぐる議論を今も呼んでいます。",
- "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "北と南のオーロラ：両方の磁極を囲む緑の輪、夜の側だけに"
+ "THE NORTHERN AND SOUTHERN LIGHTS: A GREEN RING ROUND EACH MAGNETIC POLE, ON THE NIGHT SIDE ONLY": "北と南のオーロラ：両方の磁極を囲む緑の輪、夜の側だけに",
+ "POSTS GO THROUGH A SMALL CLOUDFLARE RELAY, WHICH HOLDS THEM UNTIL THE BOARD PICKS THEM UP · IT SEES YOUR INTERNET ADDRESS, LIKE ANY WEBSITE, BUT DOES NOT SAVE IT": "投稿は小さなCLOUDFLAREの中継を通り、ボードが受け取るまでそこに保管されます · 中継には他のサイトと同じくインターネットアドレスが見えますが、保存はしません",
+ "NEW TRIPS SHOW UP HERE WITHIN ABOUT AN HOUR": "新しい旅は約1時間以内にここに表示されます"
 }
