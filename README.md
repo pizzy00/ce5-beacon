@@ -34,6 +34,17 @@ The bearings are estimates for your target spot. The upward arrow gives elevatio
 
 Expand **Research stars** for a separate list of 18 objects from the local CE5 research catalog. Pick a star and tap **Highest tonight** to jump to its highest sampled altitude during the displayed night. A downward arrow means the star is below the horizon. The violet track uses five-minute steps. These are research subjects with no confirmed technosignatures.
 
+## Senses in the Light Lab
+
+`sense.js` adds experiments that use the camera, the microphone and the vibration motor. Each opens only from a tap, and pictures and sound are measured on the device and dropped.
+
+- **Heart Sense**: a fingertip on the back camera gives a pulse. Count the beats you feel, compare, then feel your own heartbeat played back.
+- **Hum**: your voice shapes slow rings. **Sky Watch**: the camera spots lights that move, keeps the trail and runs the satellite check.
+- **Ready, Fire** and **New Sense**: two findings from light-controlled mice (Nature 2026, Nature Neuroscience 2025) turned into safe tests for people.
+- `proofs/SafeSense.lean` proves that no sound can make the Hum picture flicker, and that no guessing strategy beats half on average in New Sense.
+
+Not a medical device.
+
 ## Public board
 
 With an empty `BOARD_RELAY`, the app reads the existing board, keeps new trips on the device and lets you save an idea draft locally. Previously queued submissions remain in browser storage. On the live site sync is on, with the queue and daily visit counts. Never put a GitHub credential in the page or repository.

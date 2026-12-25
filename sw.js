@@ -3,7 +3,7 @@
    and the two data files are all held locally. Live things (the travellers board, the satellite
    tiles of your own roof) are tried on the network first and simply fall away when there is none. */
 
-const VER = "ce5-v103";
+const VER = "ce5-v104";
 const SHELL = VER + "-shell";
 const LIVE = VER + "-live";
 
@@ -13,8 +13,9 @@ const PRECACHE = [
   "./index.html",
   "./stats.html",
   "./astral.js?v=2",
-  "./lab.js?v=3",
-  "./styles.css?v=58",
+  "./lab.js?v=4",
+  "./sense.js?v=1",
+  "./styles.css?v=59",
   "./manifest.json",
   "./vendor/leaflet/leaflet.js?v=1",
   "./vendor/leaflet/leaflet.min.css?v=1",
@@ -56,7 +57,7 @@ self.addEventListener("install", (e) => {
       const worker = () => (q.length ? c.add(new Request(new URL(q.shift(), self.registration.scope), {cache:"reload"})).catch(() => null).then(worker) : Promise.resolve());
       return Promise.all([worker(), worker(), worker(), worker()]).then(async () => {
         // A failed essential download must not evict the last working offline version.
-        for (const key of ["./", "./styles.css?v=58", "./astral.js?v=2", "./vendor/leaflet/leaflet.js?v=1"]) {
+        for (const key of ["./", "./styles.css?v=59", "./astral.js?v=2", "./vendor/leaflet/leaflet.js?v=1"]) {
           if (!await c.match(key)) throw new Error("Incomplete offline install");
         }
       });
